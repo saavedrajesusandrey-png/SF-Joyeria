@@ -2618,7 +2618,9 @@ body:not(.loaded) .hero-content p, body:not(.loaded) .hero-buttons, body:not(.lo
 body.loaded .hook-scene { animation: dropIn 1.5s cubic-bezier(.2, .9, .25, 1) .35s both; }
 @keyframes dropIn { from { opacity: 0; transform: translateY(-120px); } to { opacity: 1; transform: none; } }
 
-.hero-grid { will-change: transform, opacity; }
+/* Solo PC: en celular esta capa permanente (que el JS nunca anima en móvil)
+   forzaba el repintado de todo el hero al cambiar de tema y fallaba la GPU */
+@media (min-width: 769px) { .hero-grid { will-change: transform, opacity; } }
 .hook-svg, .hook-card { translate: var(--px, 0) var(--py, 0); }
 .hero .orb-a { translate: var(--ox, 0) var(--oy, 0); }
 .hero .orb-b { translate: calc(var(--ox, 0px) * -1) calc(var(--oy, 0px) * -1); }
@@ -2987,6 +2989,46 @@ html[data-theme="light"] .hook-dot.active::before { background: #9A6B26; }
     .hook-swing { transform-origin: 50% 100%; margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .hook-swing { animation: none; } }
+
+/* ===== Fix móvil: la capa de Santa fallaba al repintar al cambiar de tema =====
+   En celulares (GPU Android) la combinación de animación infinita + filter:
+   drop-shadow dentro de .hero-grid con will-change hacía fallar el repintado:
+   Santa desaparecía o quedaba repetida/tileada. Se elimina el filtro en celular
+   (la sombra se simula con un gradiente estático, sin costo de GPU) y se
+   suspenden las animaciones de la escena durante el cambio de tema. */
+@media (max-width: 768px) {
+    .santa-pic { filter: none; }
+    .santa-pic::before {
+        content: '';
+        position: absolute;
+        left: 16%; right: 16%; bottom: 2%;
+        height: 9%;
+        background: radial-gradient(ellipse at center, rgba(0, 0, 0, .35), transparent 72%);
+        z-index: -1;
+        pointer-events: none;
+    }
+    .hook-scene::before { filter: none; }
+}
+.theme-switching .hook-swing { animation: none; }
+.theme-switching .hook-scene,
+.theme-switching .hook-shine,
+.theme-switching .sparkle,
+.theme-switching .marquee-track { animation-play-state: paused; }
+
+/* Disco sólido detrás del marco: mientras la pieza cambia (reeling) el hueco de
+   Santa nunca muestra el fondo de la página (en modo oscuro parecía un agujero
+   negro). En estado normal lo tapa por completo la foto de la pieza. */
+.hook-swing::before {
+    content: '';
+    position: absolute;
+    left: 35.4%; top: 47.5%;
+    width: 30.7%; height: 32.7%;
+    border-radius: 50%;
+    rotate: 5deg;
+    background: var(--color-fondo-tarjeta);
+    z-index: 0;
+    pointer-events: none;
+}
 
 /* ===== Árbol: bordes suavizados para que no se note el recuadro de la imagen ===== */
 .christmas-tree-img {

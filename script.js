@@ -106,6 +106,14 @@ function toggleTheme() {
     paintThemeButton(next);
     clearTimeout(themeSwitchTimer);
     requestAnimationFrame(() => {
+        // Refuerzo móvil: fuerza el re-rasterizado de la capa de Santa para que la
+        // GPU no deje la capa vieja (evita que Santa desaparezca o se repita)
+        const swing = document.getElementById('hookSwing');
+        if (swing) {
+            swing.style.willChange = 'transform';
+            void swing.offsetHeight;
+            requestAnimationFrame(() => { swing.style.willChange = ''; });
+        }
         themeSwitchTimer = setTimeout(() => root.classList.remove('theme-switching'), 180);
     });
     showToast(next === 'dark' ? 'Modo oscuro activado' : 'Modo claro activado');
