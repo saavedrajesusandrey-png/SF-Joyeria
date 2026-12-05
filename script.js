@@ -80,57 +80,18 @@ let currentProductPrice = 0;
     setTimeout(finishPreloader, 3500);
 })();
 
-// TEMA CLARO / OSCURO & FONDO NAVIDEÑO CON ANIMACIÓN DE MANILLAS TEJIDAS
-function paintThemeButton(theme) {
-    const icon = document.getElementById('themeIcon');
-    const btn = document.getElementById('themeToggleBtn');
-    const isDark = theme === 'dark';
-    if (icon) icon.className = `fas ${isDark ? 'fa-sun' : 'fa-moon'}`;
-    if (btn) {
-        const label = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
-        btn.title = label;
-        btn.setAttribute('aria-label', label);
-    }
-}
-
-let themeSwitchTimer;
-function toggleTheme() {
-    const root = document.documentElement;
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.classList.add('theme-switching');
-    root.setAttribute('data-theme', next);
-    root.setAttribute('data-phase', next === 'dark' ? 'night' : 'day');
-    const meta = document.getElementById('metaThemeColor');
-    if (meta) meta.setAttribute('content', next === 'dark' ? '#11100E' : '#FAF6F0');
-    try { localStorage.setItem('sf_joyeria_theme_v1', next); } catch (_) {}
-    paintThemeButton(next);
-    clearTimeout(themeSwitchTimer);
-    requestAnimationFrame(() => {
-        // Refuerzo móvil: fuerza el re-rasterizado de la capa de Santa para que la
-        // GPU no deje la capa vieja (evita que Santa desaparezca o se repita)
-        const swing = document.getElementById('hookSwing');
-        if (swing) {
-            swing.style.willChange = 'transform';
-            void swing.offsetHeight;
-            requestAnimationFrame(() => { swing.style.willChange = ''; });
-        }
-        themeSwitchTimer = setTimeout(() => root.classList.remove('theme-switching'), 180);
-    });
-    showToast(next === 'dark' ? 'Modo oscuro activado' : 'Modo claro activado');
-}
+// TEMA: SIEMPRE CLARO. Se eliminó el cambio claro/oscuro porque al repintar la
+// página en celular la GPU fallaba y Santa desaparecía o se veía repetida.
+// El fondo navideño animado (nieve y cintas tejidas) sigue en initSky().
 
 function initSky() {
     const root = document.documentElement;
-    try {
-        const savedTheme = localStorage.getItem('sf_joyeria_theme_v1');
-        if (savedTheme === 'dark' || savedTheme === 'light') {
-            root.setAttribute('data-theme', savedTheme);
-            root.setAttribute('data-phase', savedTheme === 'dark' ? 'night' : 'day');
-            const meta = document.getElementById('metaThemeColor');
-            if (meta) meta.setAttribute('content', savedTheme === 'dark' ? '#11100E' : '#FAF6F0');
-        }
-    } catch (_) {}
-    paintThemeButton(root.getAttribute('data-theme') || 'light');
+    // Tema fijo en claro: borra cualquier preferencia vieja que lo dejara en oscuro
+    root.setAttribute('data-theme', 'light');
+    root.setAttribute('data-phase', 'day');
+    const meta = document.getElementById('metaThemeColor');
+    if (meta) meta.setAttribute('content', '#FAF6F0');
+    try { localStorage.removeItem('sf_joyeria_theme_v1'); } catch (_) {}
 
     const canvas = document.getElementById('christmasCanvas');
     const stage = document.getElementById('sky');
