@@ -115,7 +115,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=20261205">
+    <link rel="stylesheet" href="styles.css?v=20261207">
 
     <!-- Datos Estructurados SEO (Schema.org) -->
     <script type="application/ld+json">
@@ -1252,6 +1252,10 @@
 <body class="no-scroll">
     <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
+    <!-- Cursor personalizado (anillo + punto) que usa el "Nike Motion" de script.js -->
+    <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+    <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
     <!-- Preloader Rápido (~1s) -->
     <div id="preloader" class="preloader" aria-hidden="true">
         <div class="preloader-curtain-top"></div>
@@ -1298,6 +1302,10 @@
             <div class="ticker-slide" data-action="open-wa">
                 <i class="fab fa-whatsapp"></i>
                 <span>Arma tu Combo y Pide por WhatsApp</span>
+            </div>
+            <div class="ticker-slide" data-action="celebrate">
+                <i class="fas fa-fire-flame-curved"></i>
+                <span>Hoy 7 de Velitas &bull; Toca para encender las velitas</span>
             </div>
         </div>
     </div>
@@ -1355,6 +1363,7 @@
         <!-- Fondo navideño sutil con árbol estilizado y animación de manillas tejidas -->
         <div class="sky christmas-stage" id="sky" aria-hidden="true">
             <canvas id="christmasCanvas" class="christmas-canvas"></canvas>
+            <canvas id="velitasCanvas" class="velitas-canvas" aria-hidden="true"></canvas>
             <div class="christmas-tree" aria-hidden="true">
                 <span class="tree-glow"></span>
                 <picture>
@@ -1392,6 +1401,11 @@
         <div class="hero-orb orb-b" aria-hidden="true"></div>
         <div class="hero-grid">
             <div class="hero-content">
+                <button type="button" class="velitas-pill" onclick="celebrateVelitas()" aria-label="Celebrar el 7 de Velitas con fuegos artificiales">
+                    <i class="fas fa-fire-flame-curved"></i>
+                    <span>Hoy 7 de Velitas &bull; Celebra con luz y oro</span>
+                    <i class="fas fa-sparkles"></i>
+                </button>
                 <span class="sub-slogan"><i class="fas fa-sparkles"></i> NAVIDAD 2026 &bull; COLECCIÓN EXCLUSIVA</span>
                 <h1>Estilo que se nota a <span class="grad">primera vista</span></h1>
                 <p>Manillas tejidas a mano, neopreno, piezas religiosas y cadenas en oro laminado de 18k. El regalo perfecto para esta Navidad: abre cualquier pieza para verla de cerca.</p>
@@ -2089,8 +2103,8 @@
 
     <!-- Texto gigante con movimiento + cifras -->
     <section class="bigtext" id="bigText" aria-label="SF Joyería: estilo que se nota, oro laminado 18k">
-        <div class="bt-row bt-outline" data-dir="-1" aria-hidden="true"><span>Estilo que se nota</span><span>Estilo que se nota</span></div>
-        <div class="bt-row bt-solid" data-dir="1" aria-hidden="true"><span>Oro laminado 18k</span><span>Oro laminado 18k</span></div>
+        <div class="bt-row bt-outline" id="btRow1" data-dir="-1" aria-hidden="true"><span>Estilo que se nota</span><span>Estilo que se nota</span></div>
+        <div class="bt-row bt-solid" id="btRow2" data-dir="1" aria-hidden="true"><span>Oro laminado 18k</span><span>Oro laminado 18k</span></div>
         <div class="container">
             <div class="stats-row">
                 <div class="stat-big"><strong data-count="37">0</strong><span>Piezas en catálogo</span></div>
@@ -2466,6 +2480,6 @@
     <div id="socialProofToast" class="social-proof-toast" aria-live="polite"></div>
     <div id="globalToast" class="global-toast" role="status" aria-live="polite"></div>
 
-    <script src="script.js?v=20261205"></script>
+    <script src="script.js?v=20261207"></script>
 </body>
 </html>

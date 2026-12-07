@@ -100,6 +100,17 @@ function initSky() {
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
 
+    // Fuegos artificiales del 7 de Velitas (capa aparte para que se vean vivos
+    // aunque el cielo tenga opacidad reducida en modo claro)
+    const fwCanvas = document.getElementById('velitasCanvas');
+    const fwCtx = fwCanvas ? fwCanvas.getContext('2d', { alpha: true }) : null;
+    const FW_COLORS = [
+        [184, 116, 16], [214, 150, 30], [196, 44, 70],
+        [24, 120, 80], [40, 90, 175], [132, 72, 176]
+    ];
+    let sparks = [];
+    let nextBurstAt = 0;
+
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let width = 0;
     let height = 0;
@@ -130,6 +141,11 @@ function initSky() {
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (fwCanvas && fwCtx) {
+            fwCanvas.width = Math.floor(width * dpr);
+            fwCanvas.height = Math.floor(height * dpr);
+            fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
         buildParticles();
     };
 
@@ -169,9 +185,74 @@ function initSky() {
         ctx.restore();
     };
 
+    // --- Fuegos artificiales: estallido radial con chispas que caen y estela ---
+    const spawnBurst = (x, y, power) => {
+        if (!fwCtx) return;
+        if (sparks.length > 560) sparks.splice(0, sparks.length - 560);
+        const color = FW_COLORS[(Math.random() * FW_COLORS.length) | 0];
+        const count = Math.round((width < 640 ? 24 : 40) * (power || 1));
+        const speed = 1.4 + Math.random() * 1.1 + ((power || 1) > 1 ? 0.7 : 0);
+        sparks.push({ x, y, vx: 0, vy: 0, life: 1, decay: 0.14, color, flash: true });
+        for (let i = 0; i < count; i++) {
+            const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+            const sp = speed * (0.55 + Math.random() * 0.85);
+            sparks.push({
+                x, y,
+                vx: Math.cos(a) * sp,
+                vy: Math.sin(a) * sp,
+                life: 1,
+                decay: 0.009 + Math.random() * 0.013,
+                color, flash: false
+            });
+        }
+    };
+
+    const drawFireworks = () => {
+        if (!fwCtx) return;
+        fwCtx.clearRect(0, 0, width, height);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.x += s.vx;
+            s.y += s.vy;
+            if (s.flash) {
+                s.life -= s.decay;
+            } else {
+                s.vy += 0.032;
+                s.vx *= 0.985;
+                s.vy *= 0.985;
+                s.life -= s.decay;
+            }
+            if (s.life <= 0) { sparks.splice(i, 1); continue; }
+            const a = Math.max(0, s.life);
+            if (s.flash) {
+                fwCtx.globalAlpha = a * 0.45;
+                fwCtx.fillStyle = `rgb(${s.color[0]}, ${s.color[1]}, ${s.color[2]})`;
+                fwCtx.beginPath();
+                fwCtx.arc(s.x, s.y, 10 + 26 * (1 - a), 0, Math.PI * 2);
+                fwCtx.fill();
+                continue;
+            }
+            fwCtx.globalAlpha = a;
+            fwCtx.fillStyle = `rgb(${s.color[0]}, ${s.color[1]}, ${s.color[2]})`;
+            fwCtx.beginPath();
+            fwCtx.arc(s.x, s.y, 1.8, 0, Math.PI * 2);
+            fwCtx.fill();
+            fwCtx.globalAlpha = a * 0.3;
+            fwCtx.beginPath();
+            fwCtx.arc(s.x - s.vx * 2.6, s.y - s.vy * 2.6, 1, 0, Math.PI * 2);
+            fwCtx.fill();
+        }
+        fwCtx.globalAlpha = 1;
+    };
+
     const drawFrame = (now) => {
         const t = now * 0.001;
         ctx.clearRect(0, 0, width, height);
+
+        if (!reducedMotion && fwCtx && now >= nextBurstAt) {
+            spawnBurst(width * (0.12 + Math.random() * 0.76), height * (0.08 + Math.random() * 0.34), Math.random() < 0.22 ? 1.45 : 1);
+            nextBurstAt = now + 2400 + Math.random() * 3200;
+        }
 
         drawWovenBraceletStrand(t, 0.24, 14, 0.0055, 0.42, 'rgba(221, 168, 83, 0.55)', 0.24);
         drawWovenBraceletStrand(t, 0.52, 18, 0.0045, -0.35, 'rgba(182, 134, 62, 0.5)', 0.20);
@@ -193,6 +274,8 @@ function initSky() {
                 : `rgba(255, 250, 242, ${p.alpha})`;
             ctx.fill();
         }
+
+        drawFireworks();
 
         if (!reducedMotion && isVisible && !document.hidden) {
             rafId = requestAnimationFrame(drawFrame);
@@ -218,7 +301,20 @@ function initSky() {
     };
 
     resize();
+    nextBurstAt = performance.now() + 1400;
     start();
+
+    // Celebración del 7 de Velitas: la pastilla del hero y la cinta superior
+    // disparan una lluvia de fuegos artificiales.
+    window.SF_CELEBRATE = function (times) {
+        if (!fwCtx || reducedMotion) return;
+        const bursts = Math.min(6, Math.max(1, times || 3));
+        for (let i = 0; i < bursts; i++) {
+            setTimeout(() => {
+                spawnBurst(width * (0.14 + Math.random() * 0.72), height * (0.1 + Math.random() * 0.36), 1.5);
+            }, i * 260);
+        }
+    };
 
     let resizeTimer;
     window.addEventListener('resize', () => {
@@ -2394,6 +2490,10 @@ function revealOnScroll() {
             else if (action === 'open-wa') {
                 window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hola SF Joyería! Quisiera hacer un pedido.')}`, '_blank', 'noopener,noreferrer');
             }
+            else if (action === 'celebrate') {
+                document.getElementById('inicio')?.scrollIntoView({ behavior: 'smooth' });
+                celebrateVelitas();
+            }
         });
     });
 
@@ -2593,6 +2693,17 @@ function quickReportIssue() {
     showToast('Reporte enviado. ¡Gracias por avisarnos!');
 }
 
+// Botón "Reportar" del chat de soporte (antes no existía y lanzaba un error en consola)
+function reportProblem() {
+    quickReportIssue();
+}
+
+// Celebración del 7 de Velitas (pastilla del hero y cinta superior)
+function celebrateVelitas() {
+    if (typeof window.SF_CELEBRATE === 'function') window.SF_CELEBRATE(4);
+    showToast('¡Feliz 7 de Velitas! Que se te cumpla lo que enciendes en cada velita.');
+}
+
 // 16. MOVIMIENTO ESTILO NIKE
 function initNikeMotion() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2635,7 +2746,7 @@ function initNikeMotion() {
     const hookScene = document.getElementById('hookScene');
     const bt1 = document.getElementById('btRow1');
     const bt2 = document.getElementById('btRow2');
-    const bigSec = document.getElementById('bigtextSection');
+    const bigSec = document.getElementById('bigText');
     let mx = 0, my = 0, tx = 0, ty = 0, sy = 0, running = false;
 
     if (!touch) {
