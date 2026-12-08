@@ -565,37 +565,6 @@ body.no-scroll {
 
 .hero-content { max-width: 800px; }
 
-/* Pastilla del 7 de Velitas (toca para ver los fuegos artificiales) */
-.velitas-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 14px;
-    padding: 8px 17px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .78);
-    border: 1px solid rgba(184, 134, 11, .38);
-    box-shadow: 0 12px 26px -20px rgba(122, 82, 24, .95), inset 0 1px 0 rgba(255, 255, 255, .9);
-    color: #7A5218;
-    font: 700 .7rem/1 var(--fuente-cuerpo);
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    cursor: pointer;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-}
-.velitas-pill:hover { transform: translateY(-2px); border-color: rgba(184, 134, 11, .7); box-shadow: 0 16px 30px -18px rgba(122, 82, 24, .9); }
-.velitas-pill:active { transform: translateY(0) scale(.97); }
-.velitas-pill i { font-size: .82rem; }
-.velitas-pill i:first-child { color: #E0761B; animation: flameFlicker 1.3s ease-in-out infinite; }
-.velitas-pill i:last-child { color: #C08A2E; }
-@keyframes flameFlicker {
-    0%, 100% { transform: scale(1) rotate(-4deg); opacity: 1; }
-    45% { transform: scale(1.18) rotate(5deg); opacity: .82; }
-    70% { transform: scale(.95) rotate(-2deg); opacity: 1; }
-}
-
 .hero-emblem {
     width: clamp(92px, 18vw, 112px);
     height: clamp(92px, 18vw, 112px);
@@ -2597,7 +2566,7 @@ html[data-theme="dark"] .filter-btn.active { color: #14110D; }
     .support-chat { height: 400px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .hook-swing, .hook-shine, .sparkle, .velitas-pill i { animation: none; }
+    .hook-swing, .hook-shine, .sparkle { animation: none; }
 }
 
 /* ===== Extras llamativos ===== */
@@ -2642,10 +2611,6 @@ html[data-theme="dark"] .filter-btn.active { color: #14110D; }
 .hero-content h1 .wi.grad { background: var(--oro-grad); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-style: italic; }
 body.loaded .hero-content h1 .wi { transform: none; transition: transform 1s cubic-bezier(.16, .9, .22, 1) calc(var(--i) * 110ms + 150ms); }
 body.loaded .hero-content .sub-slogan, body.loaded .hero-content p, body.loaded .hero-buttons, body.loaded .trust-strip { animation: riseIn .9s cubic-bezier(.16, .9, .22, 1) both; }
-/* La pastilla usa `backwards` (no `both`) para que el hover siga funcionando
-   después de terminar la entrada */
-body.loaded .hero-content .velitas-pill { animation: riseIn .9s cubic-bezier(.16, .9, .22, 1) .05s backwards; }
-body.loaded .hero-content .sub-slogan { animation-delay: .2s; }
 body.loaded .hero-content p { animation-delay: .55s; }
 body.loaded .hero-buttons { animation-delay: .7s; }
 body.loaded .trust-strip { animation-delay: .85s; }
@@ -2710,7 +2675,6 @@ body.cursor-on .cursor-ring, body.cursor-on .cursor-dot { opacity: 1; }
     .sparkle { display: none; }
     .hero-content h1 { font-size: clamp(2.2rem, 10.5vw, 3rem); }
     .sub-slogan { font-size: .62rem; padding: 6px 12px; margin-bottom: 12px; }
-    .velitas-pill { font-size: .58rem; padding: 7px 12px; gap: 7px; letter-spacing: 1.1px; margin-bottom: 11px; }
     .hero-buttons { gap: 8px; }
     .hero-buttons > * { flex: 1 1 100%; }
     .trust-item { font-size: .72rem; padding: 7px 11px; }
@@ -2779,18 +2743,6 @@ html[data-theme="light"] .sky.christmas-stage {
     transition: opacity 0.5s ease;
 }
 html[data-theme="light"] .christmas-canvas { opacity: 0.5; }
-
-/* Capa de fuegos artificiales del 7 de Velitas (a plena opacidad sobre el cielo) */
-.velitas-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    pointer-events: none;
-    z-index: 1;
-    opacity: .95;
-}
 
 /* Árbol navideño realista (Pixabay, uso libre) con animación propia */
 .christmas-tree {
