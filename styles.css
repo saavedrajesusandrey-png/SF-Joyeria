@@ -27,9 +27,11 @@
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
     --nav-bottom: 84px;
+    color-scheme: light;
 }
 
 html[data-theme="dark"] {
+    color-scheme: dark;
     --acento-principal: #DDA853;
     --acento-vivo: #F0C374;
     --acento-claro: #7D5A24;
@@ -2585,6 +2587,7 @@ html[data-theme="dark"] .filter-btn.active { color: #14110D; }
 .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 3000; background: var(--oro-grad); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
 
 .marquee { overflow: hidden; background: #FFFFFF; color: #241C12; padding: 13px 0; border-block: 1px solid rgba(31, 26, 20, .10); box-shadow: 0 14px 30px -26px rgba(31, 26, 20, .8); }
+html[data-theme="dark"] .marquee { background: var(--color-fondo-crema-suave); color: var(--color-texto); border-block-color: var(--color-borde); box-shadow: 0 14px 30px -26px rgba(0, 0, 0, .9); }
 .marquee-track { display: flex; align-items: center; gap: 28px; width: max-content; animation: marquee 34s linear infinite; font-family: var(--fuente-titulo); font-size: 1.05rem; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; white-space: nowrap; }
 .marquee-track span { color: #241C12; }
 .marquee-track i { font-size: .6rem; color: #C08A2E; }
@@ -2856,7 +2859,9 @@ body.cursor-on .cursor-ring, body.cursor-on .cursor-dot { opacity: 1; }
 /* Sin menú de tres líneas: la barra inferior lo reemplaza en celular */
 @media (max-width: 768px) {
     .menu-toggle { display: none !important; }
-    .mobile-bottom-appbar { grid-template-columns: repeat(5, 1fr); }
+    .mobile-bottom-appbar { grid-template-columns: repeat(6, 1fr); }
+    /* En celular el tema se cambia desde la barra inferior */
+    .nav-right-controls #themeToggleBtn { display: none; }
 }
 
 /* Para quien prefiere menos movimiento, todo cambia sin animación */

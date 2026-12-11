@@ -16,11 +16,12 @@
         if(m>=1020&&m<1140)return 'dusk'; // 17:00 - 19:00 atardecer
         return 'night';}                  // 19:00 - 5:30 noche
       function current(){try{var q=new URLSearchParams(location.search).get('cielo');if(q&&M[q])return M[q];}catch(e){}return phaseFor(new Date());}
-      // Tema SIEMPRE claro: se quitó el cambio claro/oscuro (causaba un bug de
-      // repintado en celular que hacía desaparecer a Santa).
+      // Tema claro/oscuro con preferencia guardada (el bug de Santa en celular ya
+      // está corregido: sin filters en móvil + animaciones pausadas con .theme-switching)
       function apply(p){var h=document.documentElement;h.setAttribute('data-phase','day');
-        h.setAttribute('data-theme','light');
-        var t=document.getElementById('metaThemeColor');if(t)t.setAttribute('content','#FAF6F0');}
+        var th='light';try{th=localStorage.getItem('sf_joyeria_theme_v1')||'light';}catch(e){}
+        h.setAttribute('data-theme',th==='dark'?'dark':'light');
+        var t=document.getElementById('metaThemeColor');if(t)t.setAttribute('content',th==='dark'?'#11100E':'#FAF6F0');}
       var FILE={dawn:'amanecer',day:'dia',dusk:'atardecer',night:'noche'}; // una foto HD para cada momento del día
       function img(p){var mob=window.matchMedia&&window.matchMedia('(max-width:768px)').matches;return 'cielo-'+FILE[p]+(mob?'-m':'')+'.webp';}
       window.SF_SKY={current:current,apply:apply,img:img,names:{dawn:'Amanecer',day:'Día',dusk:'Atardecer',night:'Noche'},order:['dawn','day','dusk','night']};
@@ -115,7 +116,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=20261211">
+    <link rel="stylesheet" href="styles.css?v=20261211-2">
 
     <!-- Datos Estructurados SEO (Schema.org) -->
     <script type="application/ld+json">
@@ -1342,6 +1343,10 @@
                 <span>Instalar</span>
             </button>
 
+            <button type="button" class="icon-pill-btn btn-interactive js-theme-toggle" id="themeToggleBtn" aria-label="Cambiar a modo oscuro" aria-pressed="false" title="Modo oscuro">
+                <i class="fas fa-moon js-theme-icon"></i>
+            </button>
+
             <button type="button" class="icon-pill-btn cart-nav-btn btn-interactive" id="cartNavBtn" onclick="openCart()" aria-label="Abrir carrito: 0 piezas">
                 <i class="fas fa-shopping-bag"></i>
                 <b class="cart-badge is-empty" id="cartNavCount">0</b>
@@ -2414,6 +2419,7 @@
         <a href="#coleccion" class="appbar-item"><i class="fas fa-gem"></i><span>Tienda</span></a>
         <a href="#soporte" class="appbar-item"><i class="fas fa-headset"></i><span>Soporte</span></a>
         <a href="#contacto" class="appbar-item"><i class="fab fa-whatsapp"></i><span>Contacto</span></a>
+        <button type="button" class="appbar-item js-theme-toggle" aria-label="Cambiar a modo oscuro" aria-pressed="false" title="Modo oscuro"><i class="fas fa-moon js-theme-icon"></i><span>Tema</span></button>
         <button type="button" class="appbar-item" onclick="openAuthModal()"><i class="fas fa-user"></i><span>Cuenta</span></button>
     </div>
 
@@ -2502,6 +2508,6 @@
     <div id="socialProofToast" class="social-proof-toast" aria-live="polite"></div>
     <div id="globalToast" class="global-toast" role="status" aria-live="polite"></div>
 
-    <script src="script.js?v=20261211"></script>
+    <script src="script.js?v=20261211-2"></script>
 </body>
 </html>
