@@ -115,7 +115,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=20261208">
+    <link rel="stylesheet" href="styles.css?v=20261210">
 
     <!-- Datos Estructurados SEO (Schema.org) -->
     <script type="application/ld+json">
@@ -1446,6 +1446,33 @@
 
     <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Oro laminado 18k</span><i class="fas fa-gem"></i><span>Tejido a mano</span><i class="fas fa-gem"></i><span>Envíos a toda Colombia</span><i class="fas fa-gem"></i><span>Diseños personalizados</span><i class="fas fa-gem"></i><span>Oro laminado 18k</span><i class="fas fa-gem"></i><span>Tejido a mano</span><i class="fas fa-gem"></i><span>Envíos a toda Colombia</span><i class="fas fa-gem"></i><span>Diseños personalizados</span><i class="fas fa-gem"></i><span>Oro laminado 18k</span><i class="fas fa-gem"></i><span>Tejido a mano</span><i class="fas fa-gem"></i><span>Envíos a toda Colombia</span><i class="fas fa-gem"></i><span>Diseños personalizados</span><i class="fas fa-gem"></i><span>Oro laminado 18k</span><i class="fas fa-gem"></i><span>Tejido a mano</span><i class="fas fa-gem"></i><span>Envíos a toda Colombia</span><i class="fas fa-gem"></i><span>Diseños personalizados</span><i class="fas fa-gem"></i></div></div>
 
+    <!-- Lo más pedido: carrusel con las piezas destacadas del catálogo -->
+    <section class="best-sellers" id="bestSellers" aria-labelledby="bsTitle" hidden>
+        <div class="container">
+            <div class="bs-head reveal">
+                <div class="bs-head-text">
+                    <span class="tagline">LO MÁS PEDIDO</span>
+                    <h2 id="bsTitle">Las favoritas de nuestras clientas</h2>
+                    <p class="bs-sub">Las piezas que más se cotizan por WhatsApp. Toca cualquiera para verla de cerca.</p>
+                </div>
+                <div class="bs-controls">
+                    <button type="button" class="bs-nav" id="bsPrev" aria-label="Piezas anteriores"><i class="fas fa-arrow-left"></i></button>
+                    <button type="button" class="bs-nav" id="bsNext" aria-label="Piezas siguientes"><i class="fas fa-arrow-right"></i></button>
+                    <a href="#coleccion" class="bs-all-link">Ver toda la colección <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="bs-viewport" id="bsViewport" tabindex="0" aria-label="Carrusel de piezas destacadas">
+                <div class="bs-track" id="bsTrack"></div>
+            </div>
+
+            <div class="bs-foot">
+                <div class="bs-dots" id="bsDots" role="tablist" aria-label="Ir a una pieza destacada"></div>
+                <span class="bs-hint"><i class="fas fa-hand-pointer"></i> Arrastra para ver más</span>
+            </div>
+        </div>
+    </section>
+
     <!-- Catálogo -->
     <section id="coleccion" class="coleccion">
         <div class="container">
@@ -2470,6 +2497,6 @@
     <div id="socialProofToast" class="social-proof-toast" aria-live="polite"></div>
     <div id="globalToast" class="global-toast" role="status" aria-live="polite"></div>
 
-    <script src="script.js?v=20261208"></script>
+    <script src="script.js?v=20261210"></script>
 </body>
 </html>

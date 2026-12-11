@@ -697,6 +697,9 @@ function syncInventoryBadges() {
     if (totalSkusEl) totalSkusEl.textContent = String(cards.length);
     if (totalUnitsEl) totalUnitsEl.textContent = String(totalUnits);
     if (lowStockEl) lowStockEl.textContent = String(lowStockCount);
+
+    // El carrusel "lo más pedido" muestra la misma disponibilidad, pero no suma al inventario
+    if (typeof window.__sfSyncBsStock === 'function') window.__sfSyncBsStock();
 }
 
 // 7. CARRITO DE COMPRAS & PEDIDO POR WHATSAPP
@@ -777,7 +780,7 @@ function updateCartUI() {
     if (dockTotal) dockTotal.textContent = formatMoney(total);
     if (cartDock) cartDock.classList.toggle('visible', count > 0);
 
-    document.querySelectorAll('.card-producto').forEach(card => {
+    document.querySelectorAll('.card-producto, .bs-card').forEach(card => {
         const slug = card.dataset.slug;
         const btn = card.querySelector('.card-cart-btn');
         if (!btn) return;
@@ -2612,7 +2615,7 @@ function initNikeMotion() {
             if (e.pointerType !== 'mouse') return;
             cx = e.clientX; cy = e.clientY;
             document.body.classList.add('cursor-on');
-            const card = e.target.closest('.card-producto');
+            const card = e.target.closest('.card-producto, .bs-card');
             const inter = e.target.closest('a,button,input,select,summary');
             ring.classList.toggle('big', !!card);
             ring.classList.toggle('small', !card && !!inter);
@@ -2622,7 +2625,7 @@ function initNikeMotion() {
     }
 
     if (!touch) {
-        document.querySelectorAll('.card-producto').forEach(card => {
+        document.querySelectorAll('.card-producto, .bs-card').forEach(card => {
             card.addEventListener('pointermove', (e) => {
                 if (e.pointerType !== 'mouse') return;
                 const r = card.getBoundingClientRect();
@@ -2726,11 +2729,260 @@ function initNikeMotion() {
     });
 }
 
+// 17. CARRUSEL "LO MÁS PEDIDO" (clona las piezas destacadas del catálogo)
+function initBestsellers() {
+    const section = document.getElementById('bestSellers');
+    const track = document.getElementById('bsTrack');
+    const viewport = document.getElementById('bsViewport');
+    if (!section || !track || !viewport) return;
+
+    // Piezas con la etiqueta "hot" del catálogo (Destacada, San Benito, Nueva, Oro 18k)
+    const sources = Array.from(document.querySelectorAll('#productGrid .card-producto'))
+        .filter(card => card.querySelector('.product-tag.hot'));
+    if (!sources.length) { section.remove(); return; }
+
+    const esc = (s) => String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    let justDragged = false;
+
+    sources.forEach((card, i) => {
+        const slug = card.dataset.slug || '';
+        const price = Number(card.dataset.price || 0);
+        const title = card.querySelector('h3')?.textContent?.trim() || 'Pieza SF';
+        const desc = card.querySelector('.card-info p')?.textContent?.trim() || '';
+        const imgEl = card.querySelector('.img-box img');
+        const src = imgEl ? imgEl.getAttribute('src') : '';
+        const alt = imgEl ? (imgEl.getAttribute('alt') || title) : title;
+        const cat = card.querySelector('.categoria')?.textContent?.trim() || '';
+        const tagEl = card.querySelector('.product-tag');
+        const tagText = tagEl ? tagEl.textContent.trim() : '';
+        const tagClass = tagEl ? tagEl.className.replace('product-tag', '').trim() : '';
+
+        const item = document.createElement('div');
+        item.className = 'bs-item';
+        item.style.setProperty('--i', String(i));
+        item.innerHTML = `
+            <div class="bs-card shine-card" data-slug="${esc(slug)}" data-title="${esc(title)}">
+                <div class="img-box">
+                    ${tagText ? `<span class="product-tag ${esc(tagClass)}">${esc(tagText)}</span>` : ''}
+                    <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">
+                    <span class="bs-fav"><i class="fas fa-heart"></i> Favorita</span>
+                    <button type="button" class="card-cart-btn" aria-label="Agregar ${esc(title)} al carrito" title="Agregar al carrito"><i class="fas fa-cart-plus"></i></button>
+                </div>
+                <div class="card-info">
+                    <div class="card-meta-row"><span class="categoria">${esc(cat)}</span><span class="stock-pill"></span></div>
+                    <h3>${esc(title)}</h3>
+                    ${price > 0 ? `<div class="card-price-row"><strong class="card-price" data-cop="${price}"></strong><span class="price-code">COP</span></div>` : ''}
+                    <span class="card-cta">Inspeccionar pieza <i class="fas fa-arrow-right"></i></span>
+                </div>
+            </div>`;
+
+        const bsCard = item.querySelector('.bs-card');
+        item.querySelector('.card-cart-btn')?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof toggleCartItem === 'function') toggleCartItem(slug);
+        });
+        bsCard.addEventListener('click', (e) => {
+            if (justDragged) { justDragged = false; return; }
+            if (e.target.closest('.card-cart-btn')) return;
+            openModal(title, desc, src);
+        });
+        bsCard.addEventListener('pointermove', (e) => {
+            const r = bsCard.getBoundingClientRect();
+            bsCard.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+            bsCard.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+        });
+
+        track.appendChild(item);
+    });
+
+    const items = Array.from(track.children);
+    const prevBtn = document.getElementById('bsPrev');
+    const nextBtn = document.getElementById('bsNext');
+    const dotsWrap = document.getElementById('bsDots');
+    const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+    const step = () => {
+        const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap) || 16;
+        return (items[0]?.getBoundingClientRect().width || 240) + gap;
+    };
+
+    // Animación propia: el scroll suave nativo se cancela con scroll-snap-type mandatory
+    // (y se impulsa con setTimeout porque los rAF se aceleran si la pestaña queda oculta)
+    let animTimer = 0;
+    function targetFor(i) {
+        const delta = items[i].getBoundingClientRect().left - viewport.getBoundingClientRect().left;
+        const max = viewport.scrollWidth - viewport.clientWidth;
+        return Math.max(0, Math.min(max, viewport.scrollLeft + delta));
+    }
+    function stopAnim() {
+        if (!animTimer) return;
+        clearTimeout(animTimer);
+        animTimer = 0;
+        viewport.style.scrollSnapType = '';
+        viewport.style.scrollBehavior = '';
+    }
+    function animateTo(target) {
+        stopAnim();
+        viewport.style.scrollSnapType = 'none';
+        viewport.style.scrollBehavior = 'auto';
+        const from = viewport.scrollLeft;
+        const dist = target - from;
+        const finish = () => {
+            viewport.scrollLeft = target;
+            viewport.style.scrollSnapType = '';
+            viewport.style.scrollBehavior = '';
+            animTimer = 0;
+            sync();
+        };
+        if (reduced || Math.abs(dist) < 2) { viewport.scrollLeft = target; finish(); return; }
+        const t0 = performance.now();
+        const tick = () => {
+            const p = Math.min(1, (performance.now() - t0) / 460);
+            viewport.scrollLeft = from + dist * (1 - Math.pow(1 - p, 3));
+            if (p < 1) animTimer = setTimeout(tick, 16);
+            else finish();
+        };
+        animTimer = setTimeout(tick, 16);
+    }
+
+    const dots = items.map((_, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-label', `Ir a la pieza destacada ${i + 1} de ${items.length}`);
+        b.addEventListener('click', () => {
+            pinnedDot = i;
+            animateTo(targetFor(i));
+            restartAuto();
+        });
+        dotsWrap?.appendChild(b);
+        return b;
+    });
+
+    // El dot elegido se queda activo aunque su destino quede clamped contra el final
+    let pinnedDot = -1;
+
+    const sync = () => {
+        const max = viewport.scrollWidth - viewport.clientWidth;
+        const x = viewport.scrollLeft;
+        if (prevBtn) prevBtn.disabled = x <= 2;
+        if (nextBtn) nextBtn.disabled = x >= max - 2;
+        let idx = -1;
+        if (pinnedDot >= 0 && Math.abs(targetFor(pinnedDot) - x) <= step() * 0.4) idx = pinnedDot;
+        if (idx < 0) {
+            pinnedDot = -1;
+            let best = Infinity;
+            items.forEach((_, i) => {
+                const d = Math.abs(targetFor(i) - x);
+                if (d < best) { best = d; idx = i; }
+            });
+            if (idx < 0) idx = 0;
+        }
+        dots.forEach((d, i) => {
+            d.classList.toggle('active', i === idx);
+            d.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+        });
+    };
+
+    let syncQueued = false;
+    viewport.addEventListener('scroll', () => {
+        if (syncQueued) return;
+        syncQueued = true;
+        requestAnimationFrame(() => { syncQueued = false; sync(); });
+    }, { passive: true });
+
+    prevBtn?.addEventListener('click', () => { animateTo(Math.max(0, viewport.scrollLeft - step())); restartAuto(); });
+    nextBtn?.addEventListener('click', () => { animateTo(Math.min(viewport.scrollWidth - viewport.clientWidth, viewport.scrollLeft + step())); restartAuto(); });
+
+    viewport.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); nextBtn?.click(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); prevBtn?.click(); }
+    });
+
+    // Arrastrar con el mouse (en celular ya funciona con el dedo)
+    let dragging = false, startX = 0, startScroll = 0, moved = 0;
+    viewport.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'mouse' || e.button !== 0) return;
+        stopAnim();
+        dragging = true; moved = 0;
+        startX = e.clientX;
+        startScroll = viewport.scrollLeft;
+        viewport.classList.add('dragging');
+    });
+    viewport.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        moved = Math.max(moved, Math.abs(dx));
+        viewport.scrollLeft = startScroll - dx;
+    });
+    const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        viewport.classList.remove('dragging');
+        if (moved > 6) {
+            justDragged = true;
+            setTimeout(() => { justDragged = false; }, 150);
+        }
+    };
+    viewport.addEventListener('pointerup', endDrag);
+    viewport.addEventListener('pointercancel', endDrag);
+    window.addEventListener('pointerup', endDrag);
+
+    // Avance automático: se detiene al pasar el mouse, al ocultar la pestaña o si el usuario pide menos movimiento
+    let autoTimer = 0, inView = false, hovering = false;
+    function restartAuto() {
+        clearInterval(autoTimer);
+        autoTimer = 0;
+        if (reduced || !inView || document.hidden) return;
+        autoTimer = setInterval(() => {
+            if (hovering || document.hidden) return;
+            const max = viewport.scrollWidth - viewport.clientWidth;
+            if (viewport.scrollLeft >= max - 4) animateTo(0);
+            else animateTo(Math.min(max, viewport.scrollLeft + step()));
+        }, 5200);
+    }
+    viewport.addEventListener('pointerenter', () => { hovering = true; });
+    viewport.addEventListener('pointerleave', () => { hovering = false; });
+    document.addEventListener('visibilitychange', restartAuto);
+
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver((entries) => {
+            inView = !!(entries[0] && entries[0].isIntersecting);
+            restartAuto();
+        }, { threshold: 0.2 }).observe(section);
+    } else {
+        inView = true;
+        restartAuto();
+    }
+
+    // Disponibilidad de las piezas del carrusel (mismo dato que el catálogo)
+    function syncBsStock() {
+        track.querySelectorAll('.bs-card').forEach((card) => {
+            const stock = getProductStock(card.dataset.slug, 0);
+            card.classList.toggle('out-of-stock', stock === 0);
+            const pill = card.querySelector('.stock-pill');
+            if (!pill) return;
+            pill.classList.remove('low', 'out');
+            if (stock === 0) { pill.textContent = 'Agotado'; pill.classList.add('out'); }
+            else if (stock <= 3) { pill.textContent = `Quedan ${stock}`; pill.classList.add('low'); }
+            else { pill.textContent = `Stock: ${stock}`; }
+        });
+    }
+    syncBsStock();
+    window.__sfSyncBsStock = syncBsStock;
+
+    section.hidden = false;
+    sync();
+}
+
 // INICIALIZACIÓN
 document.addEventListener('DOMContentLoaded', () => {
     // Cada paso se aísla para que un fallo puntual no deje la página "a medio cargar"
     const steps = [
-        syncNavPosition, initSky, initCurrency, initProductCardsEnhancements,
+        syncNavPosition, initSky, initCurrency, initBestsellers, initProductCardsEnhancements,
         initHeroHook, initNikeMotion, initScrollProgress, renderAuthUI,
         verifySession, armAdminIdle, renderReports, filterAndSearchCatalog,
         initVisitCounter, revealOnScroll, checkDeepLinkOnLoad, initSocialProof
