@@ -530,6 +530,18 @@ body.no-scroll {
     color: var(--acento-principal);
 }
 
+/* Botón "Instalar" de la app (PWA) */
+#installAppBtn {
+    color: var(--acento-principal);
+    border-color: var(--acento-suave);
+}
+#installAppBtn:hover {
+    background: var(--oro-grad);
+    border-color: transparent;
+    color: #fff;
+}
+#installAppBtn[hidden] { display: none !important; }
+
 .icon-pill-btn.active-session {
     background: var(--acento-suave);
     border-color: var(--acento-principal);

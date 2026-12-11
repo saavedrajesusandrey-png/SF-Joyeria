@@ -2996,3 +2996,58 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.addEventListener('scroll', revealOnScroll, { passive: true });
+
+// 18. PWA: service worker + botón para instalar la app (PC y móvil)
+(function initPWA() {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch((err) => console.warn('[SF] SW no registrado', err));
+    });
+
+    const installBtn = document.getElementById('installAppBtn');
+    if (!installBtn) return;
+
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
+        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isAndroid = /android/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+
+    // Ya instalada: no ofrecer de nuevo
+    if (isStandalone) { installBtn.hidden = true; return; }
+
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        installBtn.hidden = true;
+        showToast('¡SF Joyería quedó instalada en tu dispositivo!');
+    });
+
+    installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice.catch(() => null);
+            deferredPrompt = null;
+            installBtn.hidden = true;
+            if (choice && choice.outcome === 'accepted') {
+                showToast('¡Listo! Se está instalando SF Joyería…');
+            }
+            return;
+        }
+        // Sin evento nativo (iOS, Firefox, etc.): guía según el dispositivo
+        if (isIOS) {
+            showToast('En iPhone/iPad: toca el botón Compartir ⬆ de Safari y elige «Agregar a pantalla de inicio».');
+        } else if (isAndroid) {
+            showToast('En Android: abre el menú ⋮ de Chrome y elige «Instalar aplicación».');
+        } else {
+            showToast('Abre el menú ⋮ del navegador y elige «Instalar SF Joyería».');
+        }
+    });
+})();
