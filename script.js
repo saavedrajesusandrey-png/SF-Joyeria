@@ -80,53 +80,17 @@ let currentProductPrice = 0;
     setTimeout(finishPreloader, 3500);
 })();
 
-// TEMA CLARO/OSCRO con preferencia propia. El bug viejo (al repintar en celular la
-// GPU fallaba y Santa desaparecía o se repetía) está corregido: en móvil no hay
-// filters sobre .santa-pic/.hook-scene y .theme-switching pausa las animaciones de
-// la escena justo durante el cambio.
-let themeSwitchTimer = 0;
-function applyTheme(theme, save) {
-    const root = document.documentElement;
-    const dark = theme === 'dark';
-    root.classList.add('theme-switching');
-    root.setAttribute('data-theme', dark ? 'dark' : 'light');
-    const meta = document.getElementById('metaThemeColor');
-    if (meta) meta.setAttribute('content', dark ? '#11100E' : '#FAF6F0');
-    document.querySelectorAll('.js-theme-toggle').forEach((btn) => {
-        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
-        btn.setAttribute('aria-label', dark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
-        btn.title = dark ? 'Modo claro' : 'Modo oscuro';
-    });
-    document.querySelectorAll('.js-theme-icon').forEach((ic) => {
-        ic.classList.remove('fa-moon', 'fa-sun');
-        ic.classList.add(dark ? 'fa-sun' : 'fa-moon');
-    });
-    if (save) {
-        try { localStorage.setItem('sf_joyeria_theme_v1', dark ? 'dark' : 'light'); } catch (_) {}
-    }
-    clearTimeout(themeSwitchTimer);
-    themeSwitchTimer = setTimeout(() => root.classList.remove('theme-switching'), 700);
-}
-
-function initThemeToggle() {
-    document.querySelectorAll('.js-theme-toggle').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-            applyTheme(isDark ? 'light' : 'dark', true);
-        });
-    });
-    // Sincroniza íconos/aria con el tema que ya aplicó el <head>
-    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light', false);
-}
+// TEMA: SIEMPRE CLARO. Se quitó el cambio claro/oscuro a petición del usuario.
+// El fondo navideño animado (nieve y cintas tejidas) sigue en initSky().
 
 function initSky() {
     const root = document.documentElement;
-    // El tema claro/oscuro lo decide el script del <head> (antes del primer paint);
-    // aquí solo fijamos la fase del día y que la barra coincida con el tema.
+    // Tema fijo en claro: borra cualquier preferencia vieja que lo dejara en oscuro
+    root.setAttribute('data-theme', 'light');
     root.setAttribute('data-phase', 'day');
-    const isDark = root.getAttribute('data-theme') === 'dark';
     const meta = document.getElementById('metaThemeColor');
-    if (meta) meta.setAttribute('content', isDark ? '#11100E' : '#FAF6F0');
+    if (meta) meta.setAttribute('content', '#FAF6F0');
+    try { localStorage.removeItem('sf_joyeria_theme_v1'); } catch (_) {}
 
     const canvas = document.getElementById('christmasCanvas');
     const stage = document.getElementById('sky');
@@ -3017,8 +2981,7 @@ function initBestsellers() {
 document.addEventListener('DOMContentLoaded', () => {
     // Cada paso se aísla para que un fallo puntual no deje la página "a medio cargar"
     const steps = [
-        syncNavPosition, initSky, initCurrency, initBestsellers, initThemeToggle,
-        initProductCardsEnhancements,
+        syncNavPosition, initSky, initCurrency, initBestsellers, initProductCardsEnhancements,
         initHeroHook, initNikeMotion, initScrollProgress, renderAuthUI,
         verifySession, armAdminIdle, renderReports, filterAndSearchCatalog,
         initVisitCounter, revealOnScroll, checkDeepLinkOnLoad, initSocialProof
