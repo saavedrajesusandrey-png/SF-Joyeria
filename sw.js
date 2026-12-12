@@ -8,7 +8,7 @@ const SHELL = [
   './',
   'index.html',
   'styles.css?v=20261212',
-  'script.js?v=20261212',
+  'script.js?v=20261212-2',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',

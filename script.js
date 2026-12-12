@@ -2996,7 +2996,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
 window.addEventListener('scroll', revealOnScroll, { passive: true });
 
-// 18. PWA: service worker + botón para instalar la app (PC y móvil)
+// 18. PWA: service worker + botón para instalar la app (PC y móvil).
+// El botón SOLO aparece cuando el navegador permite instalar directo
+// (beforeinstallprompt): un clic abre el diálogo nativo de instalación.
+// Sin ese soporte (iOS, Firefox…) no se muestra nada ni se dan instrucciones.
 (function initPWA() {
     if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
 
@@ -3007,13 +3010,11 @@ window.addEventListener('scroll', revealOnScroll, { passive: true });
     const installBtn = document.getElementById('installAppBtn');
     if (!installBtn) return;
 
-    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent)
-        || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const isAndroid = /android/i.test(navigator.userAgent);
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    // Oculto hasta que haya instalación directa disponible
+    installBtn.hidden = true;
 
-    // Ya instalada: no ofrecer de nuevo
-    if (isStandalone) { installBtn.hidden = true; return; }
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    if (isStandalone) return;
 
     let deferredPrompt = null;
 
@@ -3030,23 +3031,14 @@ window.addEventListener('scroll', revealOnScroll, { passive: true });
     });
 
     installBtn.addEventListener('click', async () => {
-        if (deferredPrompt) {
-            deferredPrompt.prompt();
-            const choice = await deferredPrompt.userChoice.catch(() => null);
-            deferredPrompt = null;
-            installBtn.hidden = true;
-            if (choice && choice.outcome === 'accepted') {
-                showToast('¡Listo! Se está instalando SF Joyería…');
-            }
-            return;
-        }
-        // Sin evento nativo (iOS, Firefox, etc.): guía según el dispositivo
-        if (isIOS) {
-            showToast('En iPhone/iPad: toca el botón Compartir ⬆ de Safari y elige «Agregar a pantalla de inicio».');
-        } else if (isAndroid) {
-            showToast('En Android: abre el menú ⋮ de Chrome y elige «Instalar aplicación».');
-        } else {
-            showToast('Abre el menú ⋮ del navegador y elige «Instalar SF Joyería».');
+        if (!deferredPrompt) { installBtn.hidden = true; return; }
+        const promptEvent = deferredPrompt;
+        deferredPrompt = null;
+        promptEvent.prompt();
+        const choice = await promptEvent.userChoice.catch(() => null);
+        installBtn.hidden = true;
+        if (choice && choice.outcome === 'accepted') {
+            showToast('¡Listo! Se está instalando SF Joyería…');
         }
     });
 })();
