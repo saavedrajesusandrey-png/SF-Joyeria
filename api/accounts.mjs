@@ -11,10 +11,14 @@ const ADMIN_EMAILS = (
   .split(',')
   .map((e) => e.trim().toLowerCase())
   .filter(Boolean);
-const ADMIN_KEY_VALUE = process.env.ADMIN_KEY || 'sfjoyeria1234';
+// La clave admin NUNCA vive en el repo: solo su hash SHA-256. Si defines
+// ADMIN_KEY en Vercel se usa ese valor; si no, la clave que coincide con este
+// hash (entregada fuera del repositorio, nunca en texto plano aquí).
+const ADMIN_KEY_SHA256 = '175719a83bb13b0e9ac710dbbc17a290b5b3946c359d4b7ae78910d253d3749f';
+const ADMIN_KEY_VALUE = process.env.ADMIN_KEY || '';
 // Si no defines ADMIN_SESSION_SECRET, usamos el token de KV (secreto y único por proyecto).
 const ADMIN_SECRET =
-  process.env.ADMIN_SESSION_SECRET || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ADMIN_KEY_VALUE;
+  process.env.ADMIN_SESSION_SECRET || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ADMIN_KEY_VALUE || ADMIN_KEY_SHA256;
 const ADMIN_SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 
 const rateMemory = new Map();
@@ -93,8 +97,18 @@ const isoOrNow = (v) => {
   const d = new Date(v);
   return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString();
 };
-const adminKeyOk = (req) =>
-  !!ADMIN_KEY_VALUE && safeEqual(req.headers['x-admin-key'], ADMIN_KEY_VALUE);
+function sha256hex(value) {
+  return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
+}
+
+function adminKeyOk(req) {
+  const given = req.headers['x-admin-key'];
+  if (typeof given !== 'string' || !given) return false;
+  if (ADMIN_KEY_VALUE) return safeEqual(given, ADMIN_KEY_VALUE);
+  // Sin ADMIN_KEY en el entorno: se compara el hash de la clave ingresada
+  // (timing-safe) contra el hash del repo. La clave en claro jamás se guarda.
+  return safeEqual(sha256hex(given), ADMIN_KEY_SHA256);
+}
 
 function signAdminToken(email) {
   const payload = Buffer.from(
@@ -335,6 +349,7 @@ export default async function handler(req, res) {
     }
 
     if (action === 'report') {
+      if (await limited(req, 'report', 5, 60)) return res.status(429).json({ error: 'rate' });
       const r = body.report || {};
       const type = r.type === 'error-js' ? 'error-js' : 'usuario';
       const when = new Date(r.at);

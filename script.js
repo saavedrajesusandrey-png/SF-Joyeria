@@ -895,9 +895,9 @@ function renderCartModal() {
         const safeSlug = p.slug.replace(/'/g, "\\'");
         return `
             <div class="cart-item-row">
-                <img src="${p.img}" alt="${p.title}" class="cart-item-img" loading="lazy">
+                <img src="${escapeHTML(p.img)}" alt="${escapeHTML(p.title)}" class="cart-item-img" loading="lazy">
                 <div class="cart-item-meta">
-                    <strong>${p.title}</strong>
+                    <strong>${escapeHTML(p.title)}</strong>
                     <span>${p.price ? formatMoney(subtotal) : 'Consultar precio'}</span>
                 </div>
                 <div class="cart-item-actions">
@@ -2429,7 +2429,7 @@ function initSocialProof() {
         const pieceName = randomCard.dataset.title || 'una pieza';
         lastCard = randomCard;
 
-        toast.innerHTML = `✨ Alguien en <strong>${city}</strong> está viendo <strong>${pieceName}</strong>`;
+        toast.innerHTML = `✨ Alguien en <strong>${escapeHTML(city)}</strong> está viendo <strong>${escapeHTML(pieceName)}</strong>`;
         toast.classList.add('show');
         setTimeout(() => toast.classList.remove('show'), 4000);
     }, 18000);
