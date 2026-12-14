@@ -15,7 +15,11 @@ const ADMIN_EMAILS = (
 // ADMIN_KEY en Vercel se usa ese valor; si no, la clave que coincide con este
 // hash (entregada fuera del repositorio, nunca en texto plano aquí).
 const ADMIN_KEY_SHA256 = '175719a83bb13b0e9ac710dbbc17a290b5b3946c359d4b7ae78910d253d3749f';
-const ADMIN_KEY_VALUE = process.env.ADMIN_KEY || '';
+// Clave antigua publicada por error en el repo: queda "quemada" y se ignora
+// aunque siga configurada en el entorno, para que nadie pueda usarla.
+const LEAKED_ADMIN_KEY = 'sfjoyeria1234';
+const envAdminKey = process.env.ADMIN_KEY || '';
+const ADMIN_KEY_VALUE = envAdminKey && envAdminKey !== LEAKED_ADMIN_KEY ? envAdminKey : '';
 // Si no defines ADMIN_SESSION_SECRET, usamos el token de KV (secreto y único por proyecto).
 const ADMIN_SECRET =
   process.env.ADMIN_SESSION_SECRET || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || ADMIN_KEY_VALUE || ADMIN_KEY_SHA256;
