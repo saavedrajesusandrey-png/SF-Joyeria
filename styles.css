@@ -3740,6 +3740,7 @@ html[data-theme] .hero .hook-frame img.is-cutout {
 /* --- Respeta prefers-reduced-motion en todo lo nuevo del hero --- */
 @media (prefers-reduced-motion: reduce) {
     .hook-frame,
+    .hook-card,
     .hook-callout,
     .hook-swing .hook-card::after { animation: none; }
     .hook-scene { translate: none; }
@@ -3749,4 +3750,182 @@ html[data-theme] .hero .hook-frame img.is-cutout {
        de 178px que quedó más arriba en el archivo) --- */
 @media (max-width: 860px) {
     .hook-hotspot { width: min(320px, 100%); }
+}
+
+/* =====================================================================
+   HERO v3 — Sin fondo oscuro + giro 3D continuo (18-dic-2026)
+   ---------------------------------------------------------------------
+   1) Se retira el fondo burdeos/oscuro: el hero vuelve al fondo crema
+      del sitio y la manilla flota sobre el mismo fondo de la página.
+      Todas las reglas usan los mismos selectores que el bloque oscuro
+      de más arriba, así ganan por orden de aparición.
+   2) La pieza gira en 3D de forma continua, como en un exhibidor
+      (perspectiva + rotateY 0→360 con pausa en el frente y en el
+      dorso). Al cambiar de pieza la salida y la entrada también son 3D.
+   ===================================================================== */
+
+/* --- 1. Fondo claro: hero, escenario navideño y velo --- */
+.hero {
+    background:
+        radial-gradient(60% 55% at 12% 12%, color-mix(in srgb, var(--acento-claro) 55%, transparent) 0%, transparent 70%),
+        radial-gradient(55% 50% at 92% 82%, var(--acento-suave) 0%, transparent 70%),
+        linear-gradient(180deg, var(--color-fondo-crema) 0%, var(--color-fondo-crema-suave) 100%);
+}
+html[data-theme] .sky.christmas-stage {
+    background:
+        radial-gradient(ellipse 72% 62% at 78% 28%, rgba(214, 178, 116, 0.26) 0%, transparent 64%),
+        radial-gradient(ellipse 65% 55% at 16% 74%, rgba(122, 152, 122, 0.16) 0%, transparent 66%),
+        linear-gradient(160deg, #FBF7F0 0%, #F4EEE4 48%, #EFE7DA 100%);
+    transition: background 0.6s ease;
+}
+html[data-theme] .sky-scrim {
+    background: linear-gradient(90deg,
+        rgba(250, 246, 240, 0.94) 0%,
+        rgba(250, 246, 240, 0.80) 42%,
+        rgba(250, 246, 240, 0.40) 74%,
+        rgba(250, 246, 240, 0.12) 100%);
+}
+@media (max-width: 860px) {
+    html[data-theme] .sky-scrim {
+        background: linear-gradient(180deg,
+            rgba(250, 246, 240, 0.60) 0%,
+            rgba(250, 246, 240, 0.32) 44%,
+            rgba(250, 246, 240, 0.88) 100%);
+    }
+}
+html[data-theme] .christmas-canvas { opacity: 0.5; }
+html[data-theme] .christmas-tree-img {
+    opacity: 1;
+    filter: drop-shadow(0 20px 30px rgba(90, 62, 20, 0.22)) saturate(1.06) brightness(1.02);
+}
+html[data-theme] .tree-glow {
+    background: radial-gradient(ellipse 50% 55% at 50% 42%, rgba(200, 146, 62, 0.20), transparent 70%);
+}
+html[data-theme] .tree-lights i {
+    mix-blend-mode: normal;
+    opacity: 0.92;
+    box-shadow: 0 0 5px 1.5px rgba(200, 146, 62, 0.45), 0 0 12px 4px rgba(200, 146, 62, 0.16);
+}
+/* Sin orbes de color sueltos: el fondo queda limpio */
+.hero-orb { display: none; }
+
+/* --- Textos y tarjetas del hero: contraste sobre fondo crema --- */
+html[data-theme] .hero .hero-content,
+html[data-theme] .hero .hook-caption,
+html[data-theme] .hero .hook-scene {
+    --color-texto: #1F1A14;
+    --color-texto-secundario: #574D41;
+    color: #1F1A14;
+}
+html[data-theme] .hero .hero-content h1,
+html[data-theme] .hero .hero-content p { text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55); }
+html[data-theme] .hero .sub-slogan {
+    background: color-mix(in srgb, var(--color-fondo-tarjeta) 78%, transparent);
+    border-color: var(--color-borde);
+    color: #9A6B26;
+}
+html[data-theme] .hero .sub-slogan i { color: #9A6B26; }
+html[data-theme] .hero .trust-item {
+    --color-fondo-tarjeta: rgba(255, 253, 249, 0.85);
+    --color-borde: rgba(154, 107, 38, 0.24);
+    color: #574D41;
+}
+html[data-theme] .hero .trust-item i { color: #9A6B26; }
+html[data-theme] .hero .trust-item strong { color: #1F1A14; }
+html[data-theme] .hero .trust-strip { border-color: var(--color-borde); box-shadow: none; }
+@media (max-width: 860px) {
+    html[data-theme] .hero .trust-strip {
+        background: rgba(255, 253, 249, 0.85);
+        border-color: rgba(154, 107, 38, 0.24);
+        box-shadow: 0 14px 30px -24px rgba(90, 62, 20, 0.5);
+    }
+}
+.hero-badge {
+    border-color: rgba(154, 107, 38, 0.35);
+    background: rgba(154, 107, 38, 0.08);
+    color: #8A5A1E;
+}
+.hero-badge i { color: #9A6B26; }
+
+/* --- Caption, precio y puntos --- */
+html[data-theme] .hero .hook-caption {
+    background: color-mix(in srgb, var(--color-fondo-tarjeta) 86%, transparent);
+    border-color: rgba(154, 107, 38, 0.24);
+    box-shadow: var(--sombra-suave);
+    text-shadow: 0 2px 12px rgba(255, 255, 255, 0.8);
+}
+html[data-theme] .hero .hook-cat { color: #9A6B26; }
+html[data-theme] .hero .hook-name { color: #1F1A14; }
+html[data-theme] .hero .hook-dot::before { background: rgba(31, 26, 20, 0.30); }
+html[data-theme] .hero .hook-dot.active::before { background: #9A6B26; }
+.hook-price { color: #9A6B26; }
+
+/* Respaldo de la foto del catálogo (cuando no hay recorte): círculo
+   sobre fondo crema en vez de fondo oscuro */
+html[data-theme] .hero .hook-frame img { border-color: var(--color-fondo-tarjeta); background: var(--color-fondo-tarjeta); }
+.hook-swing .hook-frame img { background: var(--color-fondo-tarjeta); }
+
+/* Resplandor detrás de la pieza: dorado cálido sobre crema */
+.hook-scene::before {
+    top: calc(var(--hk) * 0.5);
+    background: radial-gradient(circle,
+        rgba(232, 180, 90, 0.38) 0%,
+        rgba(240, 195, 116, 0.16) 45%,
+        transparent 70%);
+    filter: blur(16px);
+}
+@media (max-width: 768px) {
+    .hook-scene::before { filter: none; }
+}
+@media (min-width: 769px) {
+    /* Sombra de la pieza cálida, apta para fondo claro */
+    .hook-frame img.is-cutout { filter: drop-shadow(0 24px 30px rgba(90, 62, 20, 0.35)); }
+}
+.christmas-tree { opacity: 0.55; }
+
+/* --- Callout "Pieza destacada": tarjeta clara --- */
+.hook-callout {
+    background: color-mix(in srgb, var(--color-fondo-tarjeta) 94%, transparent);
+    border-color: rgba(154, 107, 38, 0.35);
+    box-shadow: 0 18px 40px -26px rgba(90, 62, 20, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.hook-callout-kicker { color: #9A6B26; }
+.hook-callout-name { color: #1F1A14; }
+.hook-callout-price { color: #9A6B26; }
+.hook-callout-btn { border-color: rgba(154, 107, 38, 0.45); color: #8A5A1E; }
+.hook-callout-btn.wa { color: #128C4A; border-color: rgba(18, 140, 74, 0.40); }
+.hook-callout-btn:hover { background: rgba(154, 107, 38, 0.12); }
+
+/* --- 2. Giro 3D continuo: la pieza gira sobre su eje vertical como en
+       un exhibidor. La flotación (braceletFloat) sigue animando las
+       propiedades rotate/translate, que componen con transform sin
+       pisarla. La pausa en el frente y en el dorso la dan los tramos
+       planos de los keyframes + el easing de entrada/salida. --- */
+.hook-swing .hook-frame {
+    animation:
+        braceletFloat 7s ease-in-out infinite,
+        heroTurn3d 15s cubic-bezier(.46, .04, .54, .96) infinite;
+}
+@keyframes heroTurn3d {
+    0%   { transform: perspective(1100px) rotateX(6deg) rotateY(0deg); }
+    42%  { transform: perspective(1100px) rotateX(6deg) rotateY(180deg); }
+    50%  { transform: perspective(1100px) rotateX(6deg) rotateY(180deg); }
+    92%  { transform: perspective(1100px) rotateX(6deg) rotateY(360deg); }
+    100% { transform: perspective(1100px) rotateX(6deg) rotateY(360deg); }
+}
+/* El hover escala la tarjeta entera (el marco está animado y el
+   animation gana sobre cualquier transform normal) */
+.hook-card { transition: transform 0.3s ease, opacity 0.42s ease; }
+.hook-card:hover { transform: scale(1.03); }
+.hook-card:active { transform: scale(0.99); }
+
+/* --- 3. Salida y entrada en 3D al cambiar de pieza --- */
+.hook-swing.reeling .hook-card {
+    transform: perspective(900px) translateY(-24px) scale(0.92) rotateY(-48deg);
+    opacity: 0;
+}
+.hook-card.entering { animation: hookEnter3d 0.62s cubic-bezier(.2, .8, .3, 1) both; }
+@keyframes hookEnter3d {
+    from { opacity: 0; transform: perspective(900px) translateY(18px) scale(0.92) rotateY(52deg); }
+    to   { opacity: 1; transform: perspective(900px) translateY(0) scale(1) rotateY(0deg); }
 }

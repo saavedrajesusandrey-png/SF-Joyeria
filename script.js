@@ -2514,7 +2514,15 @@ function initHeroHook() {
         idx = (n + picks.length) % picks.length;
         if (!animate) { paint(); return; }
         swing.classList.add('reeling');
-        setTimeout(() => { paint(); swing.classList.remove('reeling'); }, 420);
+        setTimeout(() => {
+            paint();
+            swing.classList.remove('reeling');
+            // Entrada en 3D: la pieza nueva aparece girando hacia el frente
+            cardBtn.classList.remove('entering');
+            void cardBtn.offsetWidth; // reinicia la animación
+            cardBtn.classList.add('entering');
+            setTimeout(() => cardBtn.classList.remove('entering'), 700);
+        }, 420);
     }
 
     // Sin rotación automática: la pieza protagonista permanece en el hero y

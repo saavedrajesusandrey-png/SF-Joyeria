@@ -18,6 +18,9 @@ Cómo funciona:
      (rojo, dorado, cristales) queda opaca.
   5. Limpia motas sueltas (apertura morfológica) y suaviza el borde (feather).
 
+   6. Banda de contenido: descarta las filas fuera de la pieza (bordes de
+      caja, líneas de la pared) para que el recorte quede totalmente limpio.
+
 La vista previa se guarda en tools/out/ (carpeta ignorada por git).
 No requiere red ni claves: solo Python + Pillow.
 """
@@ -118,6 +121,49 @@ def build_alpha(im, t0, t1, open_size, feather):
     return alpha
 
 
+def content_band_mask(alpha, core_thr=0.05, top_pad=30, bottom_pad=90):
+    """
+    Máscara de banda: conserva solo las filas que contienen la pieza
+    (filas con >= core_thr de píxeles opacos) más un margen. Elimina
+    franjas residuales fuera de la pieza: bordes de caja, líneas de la
+    pared o motas que la máscara por filas pudo dejar pasar.
+    Devuelve None si no se detecta ninguna fila con contenido denso
+    (se conserva todo, para no romper fotos distintas).
+    """
+    w, h = alpha.size
+    data = alpha.tobytes()
+    thr = core_thr * w
+    best = (0, 0)          # (inicio, fin) de la racha más larga
+    run_start = None
+    for y in range(h + 1):
+        dense = False
+        if y < h:
+            row = data[y * w:(y + 1) * w]
+            cnt = 0
+            for b in row:
+                if b > 128:
+                    cnt += 1
+                    if cnt >= thr:
+                        dense = True
+                        break
+        if dense:
+            if run_start is None:
+                run_start = y
+        else:
+            if run_start is not None:
+                if y - run_start > best[1] - best[0]:
+                    best = (run_start, y)
+                run_start = None
+    # Se exige una racha continua: una línea fina (borde de caja) no cuenta
+    if best[1] - best[0] < 30:
+        return None
+    y0 = max(0, best[0] - top_pad)
+    y1 = min(h, best[1] + bottom_pad)
+    mask = Image.new("L", (w, h), 0)
+    mask.paste(255, (0, y0, w, y1))
+    return mask
+
+
 def main():
     ap = argparse.ArgumentParser(description="Recorta el producto dejando fondo transparente.")
     ap.add_argument("--input", required=True, help="Foto original (jpg/png/webp).")
@@ -149,6 +195,10 @@ def main():
     alpha = build_alpha(crop, args.t0, args.t1, args.open_size, args.feather)
     rows = row_span_mask(crop)
     alpha = ImageChops.multiply(alpha, rows)
+    band = content_band_mask(alpha)
+    if band is not None:
+        alpha = ImageChops.multiply(alpha, band)
+        print("Banda de contenido: se descartaron filas fuera de la pieza.")
 
     out = crop.convert("RGBA")
     out.putalpha(alpha)
