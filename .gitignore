@@ -1,4 +1,6 @@
 mobile-test.html
 tools/out/
+__pycache__/
+*.pyc
 .env
 .env.*
