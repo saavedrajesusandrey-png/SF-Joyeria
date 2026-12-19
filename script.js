@@ -2451,12 +2451,32 @@ function initHeroHook() {
     const coWa = document.getElementById('hookCalloutWa');
     const coView = document.getElementById('hookCalloutView');
 
+    // Pieza protagonista del hero: la manilla roja con balines dorados.
+    const FEATURED_SLUG = 'pulsera-roja-con-balines-y-medalla-de-angel-22';
     const pool = Array.from(productCards).filter(c => c.dataset.category !== 'cadenas' && c.querySelector('img'));
     if (!pool.length) return;
-    const picks = pool.map(c => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).slice(0, 6).map(x => x.c);
+    const featured = pool.find(c => c.dataset.slug === FEATURED_SLUG);
+    const rest = pool.filter(c => c !== featured);
+    const shuffled = rest.map(c => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).slice(0, 5).map(x => x.c);
+    const picks = featured ? [featured, ...shuffled] : shuffled.slice(0, 6);
 
     let idx = 0;
-    let timer = null;
+
+    // --- Recortes transparentes opcionales --------------------------------
+    // Recortes con fondo transparente incluidos en assets/cutouts/<slug>.webp.
+    // Si el slug está en esta lista el hero usa el recorte; si no, la foto
+    // del catálogo. Sin peticiones de sondeo: cero ruido en consola y
+    // funciona también al abrir index.html con doble clic (file://).
+    // Para sumar un recorte nuevo: guárdalo en assets/cutouts/ y agrega su
+    // slug a CUTOUT_SLUGS (ver assets/cutouts/README.md).
+    const CUTOUT_DIR = 'assets/cutouts';
+    const CUTOUT_SLUGS = new Set([
+        'pulsera-roja-con-balines-y-medalla-de-angel-22'
+    ]);
+    const cutoutUrl = slug => `${CUTOUT_DIR}/${slug}.webp`;
+    const imageFor = card => (card.dataset.slug && CUTOUT_SLUGS.has(card.dataset.slug))
+        ? cutoutUrl(card.dataset.slug)
+        : card.querySelector('img').getAttribute('src');
 
     dotsEl.innerHTML = '';
     picks.forEach((_, i) => {
@@ -2464,17 +2484,18 @@ function initHeroHook() {
         d.type = 'button';
         d.className = 'hook-dot';
         d.setAttribute('aria-label', `Pieza ${i + 1}`);
-        d.addEventListener('click', () => { show(i, true); restart(); });
+        d.addEventListener('click', () => show(i, true));
         dotsEl.appendChild(d);
     });
 
     function paint() {
         const card = picks[idx];
-        const src = card.querySelector('img').getAttribute('src');
+        const src = imageFor(card);
         const title = card.dataset.title || 'Pieza SF';
         const price = Number(card.dataset.price || 0);
         const priceText = price > 0 ? formatMoney(price) : 'Consultar precio';
-        img.src = src;
+        img.classList.toggle('is-cutout', src.indexOf(CUTOUT_DIR) === 0);
+        if (img.getAttribute('src') !== src) img.src = src;
         img.alt = card.dataset.title || 'Manilla';
         nameEl.textContent = card.dataset.title || '';
         catEl.textContent = card.querySelector('.categoria')?.textContent || 'Colección';
@@ -2486,7 +2507,7 @@ function initHeroHook() {
         }
         Array.from(dotsEl.children).forEach((d, i) => d.classList.toggle('active', i === idx));
         const next = new Image();
-        next.src = picks[(idx + 1) % picks.length].querySelector('img').getAttribute('src');
+        next.src = imageFor(picks[(idx + 1) % picks.length]);
     }
 
     function show(n, animate) {
@@ -2496,18 +2517,12 @@ function initHeroHook() {
         setTimeout(() => { paint(); swing.classList.remove('reeling'); }, 420);
     }
 
-    function restart() {
-        clearInterval(timer);
-        timer = setInterval(() => show(idx + 1, true), 5200);
-    }
-
+    // Sin rotación automática: la pieza protagonista permanece en el hero y
+    // los puntos permiten ver otras piezas del catálogo a mano.
     cardBtn.addEventListener('click', () => picks[idx].click());
     if (coView) coView.addEventListener('click', () => picks[idx].click());
-    scene.addEventListener('mouseenter', () => clearInterval(timer));
-    scene.addEventListener('mouseleave', restart);
 
     show(0, false);
-    restart();
 }
 
 // 15. SOPORTE AL CLIENTE CON IA

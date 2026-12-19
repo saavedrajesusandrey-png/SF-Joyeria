@@ -117,7 +117,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=20261218-2">
+    <link rel="stylesheet" href="styles.css?v=20261218-3">
 
     <!-- Datos Estructurados SEO (Schema.org) -->
     <script type="application/ld+json">
@@ -1411,9 +1411,6 @@
                     <a href="#coleccion" class="btn-primary btn-interactive">
                         <i class="fas fa-gem"></i> Ver la colección
                     </a>
-                    <a href="https://wa.me/573507098325?text=Hola!%20Me%20interesa%20revender%20las%20piezas%20de%20SF%20Joyer%C3%ADa%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n." class="btn-revender btn-interactive" target="_blank" rel="noopener noreferrer">
-                        <i class="fas fa-store"></i> Quiero revender
-                    </a>
                     <a href="https://wa.me/573507098325?text=Hola!%20Vengo%20de%20la%20p%C3%A1gina%20de%20SF%20Joyer%C3%ADa%20y%20quiero%20informaci%C3%B3n." class="btn-whatsapp btn-interactive" target="_blank" rel="noopener noreferrer">
                         <i class="fab fa-whatsapp"></i> Pedir por WhatsApp
                     </a>
@@ -1432,25 +1429,23 @@
                 </div>
             </div>
 
-            <!-- Santa (foto IA) sostiene con sus manos el marco dorado y muestra una pieza de la colección (rota entre piezas del catálogo) -->
+            <!-- Manilla protagonista: flota libremente sobre el fondo burdeos con
+                 resplandor circular. Rota entre piezas del catálogo con los puntos
+                 (sin rotación automática). Si existe assets/cutouts/<slug>.webp
+                 (recorte con fondo transparente) se usa automáticamente. -->
             <div class="hook-scene" id="hookScene">
                 <div class="hook-swing" id="hookSwing">
                     <button type="button" class="hook-card" id="hookCard" aria-label="Ver esta pieza">
                         <span class="hook-frame">
-                            <img id="hookImg" src="WhatsApp Image 2026-09-27 at 6.49.11 PM (3).jpeg" alt="Manilla Bicolor Macramé &amp; Balines">
+                            <img id="hookImg" class="is-cutout" src="assets/cutouts/pulsera-roja-con-balines-y-medalla-de-angel-22.webp" alt="Pulsera Roja con Balines y Medalla de Ángel">
                             <span class="hook-shine" aria-hidden="true"></span>
                         </span>
                     </button>
-                    <picture class="santa-pic">
-                        <source srcset="santa-manillas.webp" type="image/webp">
-                        <img class="santa-img" src="santa-manillas.png" alt="Santa Claus mostrando una manilla de la colección" width="768" height="880" decoding="async">
-                    </picture>
                 </div>
                 <div class="hook-caption">
-                    <span class="hook-santa-tag"><i class="fas fa-gift"></i> Santa te muestra</span>
-                    <span class="hook-cat" id="hookCat">Tejidas &amp; Balines</span>
-                    <strong class="hook-name" id="hookName">Manilla Bicolor Macramé &amp; Balines</strong>
-                    <span class="hook-price" id="hookPrice">$ 0</span>
+                    <span class="hook-cat" id="hookCat">Religiosas</span>
+                    <strong class="hook-name" id="hookName">Pulsera Roja con Balines y Medalla de Ángel</strong>
+                    <span class="hook-price" id="hookPrice">$62.000</span>
                     <div class="hook-dots" id="hookDots" role="group" aria-label="Piezas destacadas"></div>
                 </div>
 
@@ -1458,8 +1453,8 @@
                 <div class="hook-hotspot" id="hookHotspot">
                     <div class="hook-callout">
                         <span class="hook-callout-kicker"><i class="fas fa-location-dot"></i> Pieza destacada</span>
-                        <strong class="hook-callout-name" id="hookCalloutName">Manilla Bicolor Macramé &amp; Balines</strong>
-                        <span class="hook-callout-price" id="hookCalloutPrice">$ 0</span>
+                        <strong class="hook-callout-name" id="hookCalloutName">Pulsera Roja con Balines y Medalla de Ángel</strong>
+                        <span class="hook-callout-price" id="hookCalloutPrice">$62.000</span>
                         <div class="hook-callout-actions">
                             <button type="button" class="hook-callout-btn primary" id="hookCalloutView">Ver ficha</button>
                             <a class="hook-callout-btn wa" id="hookCalloutWa" href="https://wa.me/573507098325" target="_blank" rel="noopener noreferrer" aria-label="Preguntar por esta pieza por WhatsApp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
@@ -2526,6 +2521,6 @@
     <div id="socialProofToast" class="social-proof-toast" aria-live="polite"></div>
     <div id="globalToast" class="global-toast" role="status" aria-live="polite"></div>
 
-    <script src="script.js?v=20261218"></script>
+    <script src="script.js?v=20261218-3"></script>
 </body>
 </html>

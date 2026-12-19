@@ -3431,35 +3431,6 @@ html[data-theme] .hero .trust-strip { border-color: rgba(232, 180, 90, 0.3); box
     }
 }
 
-/* --- CTA "Quiero revender": contorno dorado sobre fondo oscuro --- */
-.btn-revender {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 24px;
-    min-height: 44px;
-    border-radius: 30px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1.5px solid rgba(232, 180, 90, 0.75);
-    color: #F0C877;
-    font-weight: 700;
-    font-size: 0.84rem;
-    text-transform: uppercase;
-    letter-spacing: 0.7px;
-    text-decoration: none;
-    cursor: pointer;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
-}
-.btn-revender:hover {
-    background: rgba(232, 180, 90, 0.16);
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px -12px rgba(232, 180, 90, 0.6);
-}
-.btn-revender:active { transform: scale(0.97); }
-
 /* --- Badges de garantía / autenticidad / regalo --- */
 .hero-badges {
     display: flex;
@@ -3621,6 +3592,145 @@ html[data-theme] .hero .hook-frame img { border-color: #170B12; background: #170
 .hook-callout-btn:hover { transform: translateY(-1px); background: rgba(232, 180, 90, 0.16); }
 .hook-callout-btn.primary:hover { background: var(--oro-grad); filter: brightness(1.07); }
 .hook-callout-btn:active { transform: scale(0.96); }
+
+/* =====================================================================
+   HERO v2 — La manilla protagonista (sin Papá Noel ni marco dorado)
+   ---------------------------------------------------------------------
+   - La pieza flota libremente sobre el fondo burdeos, con resplandor
+     circular sutil, micro-rotación 3D y flotación suave.
+   - Si existe assets/cutouts/<slug>.webp se usa el recorte con fondo
+     transparente (clase .is-cutout); si no, la foto del catálogo en
+     forma de círculo (fallback elegante).
+   - El callout "Pieza destacada" vive fuera de la manilla: a la
+     izquierda en pantallas anchas o debajo de la caption en el resto.
+   - Las animaciones nuevas respetan prefers-reduced-motion (las reglas
+     del final del archivo ya las cubren).
+   ===================================================================== */
+
+/* Tamaño de la escena: la manilla es la protagonista */
+.hook-scene { --hk: clamp(320px, 33vw, 452px); }
+
+/* La tarjeta vuelve al flujo: sin posición absoluta ni rotación de Santa */
+.hook-swing .hook-card {
+    position: static;
+    z-index: auto;
+    margin: 0;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    rotate: none;
+}
+/* Sin disco sólido detrás ni punto caliente pulsante: composición limpia */
+.hook-swing::before { display: none; }
+.hook-swing .hook-card::after { display: none; }
+
+/* Marco: sin anillo dorado; solo el área de la pieza, con inclinación 3D
+   estática. La flotación/rotación la aporta braceletFloat (propiedades
+   rotate/translate, que componen con transform sin pisarla). */
+.hook-swing .hook-frame {
+    display: grid;
+    place-items: center;
+    height: auto;
+    aspect-ratio: 1;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    transform: perspective(1100px) rotateY(-12deg) rotateX(5deg);
+    transition: transform 0.35s ease;
+}
+.hook-card:hover .hook-frame {
+    transform: perspective(1100px) rotateY(-12deg) rotateX(5deg) scale(1.03);
+}
+
+/* Foto del catálogo (fallback): círculo nítido cuando no hay recorte */
+.hook-swing .hook-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: none;
+    border-radius: 50%;
+    background: #170B12;
+}
+/* Recorte transparente: sobresale del área y flota sin forma */
+.hook-frame img.is-cutout {
+    width: 128%;
+    max-width: none;
+    height: auto;
+    border-radius: 0;
+}
+html[data-theme] .hero .hook-frame img.is-cutout {
+    background: none;
+    border: none;
+}
+@media (min-width: 769px) {
+    /* Sombra solo en escritorio: en celular los filtros GPU sobre la
+       escena provocaban fallos de repintado (ver fix de Santa) */
+    .hook-frame img.is-cutout {
+        filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.5));
+    }
+}
+/* Sin banda de brillo rectangular sobre el fondo cuando hay recorte */
+.hook-frame:has(img.is-cutout) .hook-shine { display: none; }
+
+/* Resplandor circular sutil, centrado en la manilla */
+.hook-scene::before {
+    top: calc(var(--hk) * 0.5);
+    background: radial-gradient(circle,
+        rgba(192, 138, 46, 0.30) 0%,
+        rgba(124, 22, 48, 0.18) 44%,
+        transparent 68%);
+    filter: blur(16px);
+}
+@media (max-width: 768px) {
+    /* En celular no se usan filtros GPU sobre la escena (repintado) */
+    .hook-scene::before { filter: none; }
+}
+
+/* Atmósfera: árbol atenuado detrás de la manilla; sin estrella brillante
+   ni orbe dorado suelto que compita con la pieza */
+.christmas-tree { opacity: 0.38; }
+.tree-star-glow { display: none; }
+.orb-b { display: none; }
+.sparkle.s3 { top: 6%; right: 8%; left: auto; bottom: auto; }
+
+/* Callout "Pieza destacada": siempre fuera de la manilla */
+.hook-hotspot {
+    position: static;
+    width: min(320px, 100%);
+    margin-top: 14px;
+}
+.hook-callout-actions { flex-wrap: wrap; justify-content: center; }
+.hook-callout-btn {
+    flex: 1 1 auto;
+    white-space: nowrap;
+    padding: 8px 14px;
+}
+
+/* --- Pantalla ancha: callout a la izquierda y caption a la derecha,
+       ambos por debajo de la manilla (cero solape, verificado con
+       getBoundingClientRect en la prueba local) --- */
+@media (min-width: 1120px) {
+    .hook-scene { justify-self: stretch; width: 100%; }
+    .hook-hotspot {
+        position: absolute;
+        left: 0;
+        top: calc(var(--hk) + 20px);
+        width: 160px;
+        margin-top: 0;
+    }
+    .hook-caption {
+        align-self: flex-end;
+        max-width: min(306px, calc(100% - 176px));
+        margin-right: 10px;
+    }
+}
+
+/* --- Móvil: manilla grande pero sin desbordar la pantalla --- */
+@media (max-width: 860px) { .hook-scene { --hk: clamp(240px, 42vw, 340px); } }
+@media (max-width: 768px) { .hook-scene { --hk: clamp(250px, 78vw, 340px); } }
+@media (max-width: 480px) { .hook-scene { --hk: clamp(230px, 66vw, 300px); } }
 @media (max-width: 860px) {
     .hook-hotspot { width: min(178px, 62%); top: 2%; }
     .hook-callout { padding: 9px 11px 10px; }
@@ -3633,4 +3743,10 @@ html[data-theme] .hero .hook-frame img { border-color: #170B12; background: #170
     .hook-callout,
     .hook-swing .hook-card::after { animation: none; }
     .hook-scene { translate: none; }
+}
+
+/* --- Callout en móvil/tablet: ancho holgado (gana al bloque antiguo
+       de 178px que quedó más arriba en el archivo) --- */
+@media (max-width: 860px) {
+    .hook-hotspot { width: min(320px, 100%); }
 }
