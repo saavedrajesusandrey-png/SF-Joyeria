@@ -2587,7 +2587,7 @@ html[data-theme="dark"] .filter-btn.active { color: #14110D; }
 .scroll-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 3000; background: var(--oro-grad); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
 
 .marquee { overflow: hidden; background: #FFFFFF; color: #241C12; padding: 13px 0; border-block: 1px solid rgba(31, 26, 20, .10); box-shadow: 0 14px 30px -26px rgba(31, 26, 20, .8); }
-.marquee-track { display: flex; align-items: center; gap: 28px; width: max-content; animation: marquee 34s linear infinite; font-family: var(--fuente-titulo); font-size: 1.05rem; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; white-space: nowrap; }
+.marquee-track { display: flex; align-items: center; gap: 28px; width: max-content; animation: marquee 46s linear infinite; font-family: var(--fuente-titulo); font-size: 1.05rem; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; white-space: nowrap; }
 .marquee-track span { color: #241C12; }
 .marquee-track i { font-size: .6rem; color: #C08A2E; }
 @keyframes marquee { to { transform: translateX(-50%); } }
@@ -3339,4 +3339,298 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
     .modal.is-open .modal-content { animation: none; }
     .filter-btn.active, .currency-btn.active, .cart-badge.bump { animation: none; }
     .nav-links a::before { transition: none; }
+}
+
+/* =====================================================================
+   HERO EDITORIAL OSCURO — dorado + burdeo profundo (rediseño 18-dic-2026)
+   Inspirado en el prototipo de joyería: fondo oscuro de alto contraste,
+   acentos dorados y burdeos, badges de garantía/autenticidad.
+   SOLO capas visuales: no elimina ni oculta productos, filtros, secciones
+   ni rutas. Se añaden overrides al final del archivo para ganar por orden
+   de aparición sobre los estilos de tema claro preexistentes.
+   ===================================================================== */
+
+/* --- Fondo editorial del hero (cubre el mismo rectángulo de siempre) --- */
+.hero {
+    background:
+        radial-gradient(65% 60% at 78% 26%, rgba(124, 22, 48, 0.55) 0%, transparent 68%),
+        radial-gradient(55% 50% at 8% 88%, rgba(192, 138, 46, 0.22) 0%, transparent 70%),
+        linear-gradient(165deg, #1D0B13 0%, #150810 46%, #0C0509 100%);
+}
+/* Escenario navideño y velo: en vez del crema del tema claro, burdeo profundo */
+html[data-theme] .sky.christmas-stage {
+    background:
+        radial-gradient(ellipse 80% 60% at 75% 32%, rgba(124, 22, 48, 0.5) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 55% at 18% 72%, rgba(192, 138, 46, 0.16) 0%, transparent 65%),
+        linear-gradient(165deg, #1D0B13 0%, #150810 48%, #0C0509 100%);
+    transition: background 0.6s ease;
+}
+html[data-theme] .sky-scrim {
+    background: linear-gradient(90deg,
+        rgba(14, 6, 10, 0.90) 0%,
+        rgba(20, 8, 14, 0.66) 44%,
+        rgba(24, 10, 16, 0.38) 78%,
+        rgba(28, 12, 18, 0.22) 100%);
+}
+@media (max-width: 860px) {
+    html[data-theme] .sky-scrim {
+        background: linear-gradient(180deg,
+            rgba(14, 6, 10, 0.58) 0%,
+            rgba(20, 8, 14, 0.34) 44%,
+            rgba(14, 6, 10, 0.80) 100%);
+    }
+}
+html[data-theme] .christmas-canvas { opacity: 0.85; }
+html[data-theme] .christmas-tree-img {
+    opacity: 0.92;
+    filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.55)) saturate(1.05);
+}
+html[data-theme] .tree-glow {
+    background: radial-gradient(ellipse 50% 55% at 50% 42%, rgba(255, 214, 140, 0.2), transparent 70%);
+}
+html[data-theme] .tree-lights i { mix-blend-mode: screen; opacity: 0.8; }
+
+/* --- Orbes de luz: burdeo y dorado (antes ocultos en el escenario) --- */
+.hero-orb { display: block; }
+.orb-a { background: #7C1630; opacity: 0.5; }
+.orb-b { background: #C08A2E; opacity: 0.3; }
+
+/* --- Textos del hero: crema sobre fondo oscuro (gana al bloque de tema claro) --- */
+html[data-theme] .hero .hero-content,
+html[data-theme] .hero .hook-caption,
+html[data-theme] .hero .hook-scene {
+    --color-texto: #FFF8EE;
+    --color-texto-secundario: #EADFCF;
+    color: #FFF8EE;
+}
+html[data-theme] .hero .hero-content h1,
+html[data-theme] .hero .hero-content p {
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55);
+}
+html[data-theme] .hero .sub-slogan {
+    background: rgba(22, 10, 16, 0.72);
+    border-color: rgba(232, 180, 90, 0.42);
+    color: #F0CE93;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+html[data-theme] .hero .sub-slogan i { color: #F0C877; }
+html[data-theme] .hero .trust-item {
+    --color-fondo-tarjeta: rgba(20, 9, 14, 0.66);
+    --color-borde: rgba(232, 180, 90, 0.32);
+    color: #EADFCF;
+}
+html[data-theme] .hero .trust-item i { color: #E8B45A; }
+html[data-theme] .hero .trust-item strong { color: #FFF8EE; }
+html[data-theme] .hero .trust-strip { border-color: rgba(232, 180, 90, 0.3); box-shadow: none; }
+@media (max-width: 860px) {
+    html[data-theme] .hero .trust-strip {
+        background: rgba(20, 9, 14, 0.66);
+        border-color: rgba(232, 180, 90, 0.32);
+        box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.9);
+    }
+}
+
+/* --- CTA "Quiero revender": contorno dorado sobre fondo oscuro --- */
+.btn-revender {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    min-height: 44px;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(232, 180, 90, 0.75);
+    color: #F0C877;
+    font-weight: 700;
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    text-decoration: none;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+.btn-revender:hover {
+    background: rgba(232, 180, 90, 0.16);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -12px rgba(232, 180, 90, 0.6);
+}
+.btn-revender:active { transform: scale(0.97); }
+
+/* --- Badges de garantía / autenticidad / regalo --- */
+.hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: -6px 0 20px;
+    justify-content: flex-start;
+}
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(232, 180, 90, 0.45);
+    background: rgba(232, 180, 90, 0.10);
+    color: #F0CE93;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+.hero-badge i { color: #E8B45A; }
+@media (max-width: 860px) {
+    .hero-badges { justify-content: center; }
+}
+
+/* --- Pieza destacada en el hero: micro-rotación 3D + flotación suave --- */
+.hook-frame {
+    animation: braceletFloat 7s ease-in-out infinite;
+    will-change: transform;
+}
+@keyframes braceletFloat {
+    0%, 100% { rotate: -1.8deg; translate: 0 0; }
+    50% { rotate: 1.8deg; translate: 0 -7px; }
+}
+/* Parallax ligado al scroll (lo escribe initNikeMotion como --hys) */
+.hook-scene { translate: 0 var(--hys, 0px); }
+/* Punto caliente pulsante sobre la manilla */
+.hook-swing .hook-card::after {
+    content: '';
+    position: absolute;
+    left: 24%;
+    top: 18%;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #FFE9A8;
+    z-index: 3;
+    pointer-events: none;
+    animation: hotspotPulse 2.2s ease-out infinite;
+}
+@keyframes hotspotPulse {
+    0% { box-shadow: 0 0 0 0 rgba(240, 195, 116, 0.75); }
+    70% { box-shadow: 0 0 0 14px rgba(240, 195, 116, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(240, 195, 116, 0); }
+}
+
+/* --- Precio dentro de la caption --- */
+.hook-price {
+    display: block;
+    font-family: var(--fuente-titulo);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #F0C877;
+    margin: -4px 0 8px;
+}
+
+/* --- Caption y disco de la pieza sobre fondo oscuro --- */
+html[data-theme] .hero .hook-caption {
+    background: rgba(18, 8, 13, 0.80);
+    border-color: rgba(232, 180, 90, 0.32);
+    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.95);
+    text-shadow: none;
+}
+html[data-theme] .hero .hook-cat { color: #E8B45A; }
+html[data-theme] .hero .hook-name { color: #FFF8EE; }
+html[data-theme] .hero .hook-dot::before { background: rgba(255, 255, 255, 0.4); }
+html[data-theme] .hero .hook-dot.active::before { background: #F0C374; }
+.hook-swing::before { background: #170B12; }
+html[data-theme] .hero .hook-frame img { border-color: #170B12; background: #170B12; }
+
+/* --- Hotspot / callout flotante: nombre + precio + acciones --- */
+.hook-hotspot {
+    position: absolute;
+    left: 0;
+    top: 4%;
+    z-index: 5;
+    width: min(200px, 56%);
+    pointer-events: none;
+}
+.hook-callout {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 13px 12px;
+    border-radius: 16px;
+    background: rgba(16, 7, 12, 0.87);
+    border: 1px solid rgba(232, 180, 90, 0.5);
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    text-align: left;
+    animation: calloutFloat 5.6s ease-in-out infinite;
+}
+@keyframes calloutFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+.hook-callout-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.58rem;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: #E8B45A;
+}
+.hook-callout-name {
+    font-family: var(--fuente-titulo);
+    font-size: 0.84rem;
+    line-height: 1.25;
+    color: #FFF8EE;
+}
+.hook-callout-price {
+    font-family: var(--fuente-titulo);
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #F0C877;
+}
+.hook-callout-actions { display: flex; gap: 6px; margin-top: 6px; }
+.hook-callout-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 8px;
+    border-radius: 999px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid rgba(232, 180, 90, 0.55);
+    background: transparent;
+    color: #F0CE93;
+    transition: transform 0.18s ease, background 0.2s ease, filter 0.2s ease;
+}
+.hook-callout-btn.primary {
+    background: var(--oro-grad);
+    border-color: transparent;
+    color: #fff;
+}
+.hook-callout-btn.wa { color: #7CE8A2; border-color: rgba(61, 220, 122, 0.5); }
+.hook-callout-btn:hover { transform: translateY(-1px); background: rgba(232, 180, 90, 0.16); }
+.hook-callout-btn.primary:hover { background: var(--oro-grad); filter: brightness(1.07); }
+.hook-callout-btn:active { transform: scale(0.96); }
+@media (max-width: 860px) {
+    .hook-hotspot { width: min(178px, 62%); top: 2%; }
+    .hook-callout { padding: 9px 11px 10px; }
+    .hook-callout-name { font-size: 0.78rem; }
+}
+
+/* --- Respeta prefers-reduced-motion en todo lo nuevo del hero --- */
+@media (prefers-reduced-motion: reduce) {
+    .hook-frame,
+    .hook-callout,
+    .hook-swing .hook-card::after { animation: none; }
+    .hook-scene { translate: none; }
 }

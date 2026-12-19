@@ -2445,6 +2445,11 @@ function initHeroHook() {
     const catEl = document.getElementById('hookCat');
     const dotsEl = document.getElementById('hookDots');
     const cardBtn = document.getElementById('hookCard');
+    const priceEl = document.getElementById('hookPrice');
+    const coName = document.getElementById('hookCalloutName');
+    const coPrice = document.getElementById('hookCalloutPrice');
+    const coWa = document.getElementById('hookCalloutWa');
+    const coView = document.getElementById('hookCalloutView');
 
     const pool = Array.from(productCards).filter(c => c.dataset.category !== 'cadenas' && c.querySelector('img'));
     if (!pool.length) return;
@@ -2466,10 +2471,19 @@ function initHeroHook() {
     function paint() {
         const card = picks[idx];
         const src = card.querySelector('img').getAttribute('src');
+        const title = card.dataset.title || 'Pieza SF';
+        const price = Number(card.dataset.price || 0);
+        const priceText = price > 0 ? formatMoney(price) : 'Consultar precio';
         img.src = src;
         img.alt = card.dataset.title || 'Manilla';
         nameEl.textContent = card.dataset.title || '';
         catEl.textContent = card.querySelector('.categoria')?.textContent || 'Colección';
+        if (priceEl) priceEl.textContent = priceText;
+        if (coName) coName.textContent = title;
+        if (coPrice) coPrice.textContent = priceText;
+        if (coWa) {
+            coWa.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Hola! Vi "${title}" en la página de SF Joyería y quiero información.`)}`;
+        }
         Array.from(dotsEl.children).forEach((d, i) => d.classList.toggle('active', i === idx));
         const next = new Image();
         next.src = picks[(idx + 1) % picks.length].querySelector('img').getAttribute('src');
@@ -2488,6 +2502,7 @@ function initHeroHook() {
     }
 
     cardBtn.addEventListener('click', () => picks[idx].click());
+    if (coView) coView.addEventListener('click', () => picks[idx].click());
     scene.addEventListener('mouseenter', () => clearInterval(timer));
     scene.addEventListener('mouseleave', restart);
 
@@ -2670,6 +2685,10 @@ function initNikeMotion() {
             if (hookScene) {
                 hookScene.style.setProperty('--px', `${(tx * 16).toFixed(1)}px`);
                 hookScene.style.setProperty('--py', `${(ty * 12).toFixed(1)}px`);
+                // Parallax ligado al scroll: la manilla se desplaza en sentido
+                // contrario al contenido del hero (respeta reduced-motion: si la
+                // función no corre, --hys queda en su valor por defecto 0px).
+                hookScene.style.setProperty('--hys', `${(p * -46).toFixed(1)}px`);
             }
         } else if (heroGrid) {
             heroGrid.style.transform = '';

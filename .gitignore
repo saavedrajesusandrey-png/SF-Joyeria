@@ -1,1 +1,4 @@
 mobile-test.html
+tools/out/
+.env
+.env.*
