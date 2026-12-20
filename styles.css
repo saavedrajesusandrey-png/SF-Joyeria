@@ -3653,9 +3653,10 @@ html[data-theme] .hero .hook-frame img { border-color: #170B12; background: #170
     border-radius: 50%;
     background: #170B12;
 }
-/* Recorte transparente: sobresale del área y flota sin forma */
+/* Recorte transparente: tamaño contenido para caber DENTRO del marco
+   dorado de Santa (marco ≈ 25% del ancho de su foto, en sus manos) */
 .hook-frame img.is-cutout {
-    width: 128%;
+    width: 56%;
     max-width: none;
     height: auto;
     border-radius: 0;
@@ -3785,13 +3786,13 @@ html[data-theme] .hero .hook-frame img.is-cutout {
     .santa-bg { width: min(124%, 320px); }
 }
 
-/* La manilla baja hasta quedar JUSTO SOBRE el marco dorado que sostiene
-   Santa (centro del marco ≈ 64% de la altura de su foto): así se lee
-   "Santa mostrando la manilla que gira" en vez de un flotante aparte. */
-.hook-swing { margin-top: calc(var(--hk) * 0.31); }
+/* La manilla baja hasta quedar DENTRO del marco dorado que sostiene
+   Santa (centro del marco ≈ 56% de la altura de su foto 928x1063):
+   así se lee "Santa exhibiendo la manilla que gira" en 3D dentro del marco. */
+.hook-swing { margin-top: calc(var(--hk) * 0.20); }
 
 /* Resplandor centrado en la nueva posición de la manilla */
-.hook-scene::before { top: calc(var(--hk) * 0.725); }
+.hook-scene::before { top: calc(var(--hk) * 0.70); }
 
 /* La manilla y su caption quedan por encima de Santa */
 .hook-swing { position: relative; z-index: 1; }
@@ -3799,7 +3800,7 @@ html[data-theme] .hero .hook-frame img.is-cutout {
 
 /* Callout a la izquierda, a la altura del caption (bajo la manilla) */
 @media (min-width: 1120px) {
-    .hook-hotspot { top: calc(var(--hk) * 1.225 + 20px); }
+    .hook-hotspot { top: calc(var(--hk) * 1.15 + 20px); }
 }
 
 /* Sin puntos: solo hay una pieza en el hero */
