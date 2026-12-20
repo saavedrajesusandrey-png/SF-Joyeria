@@ -3787,12 +3787,12 @@ html[data-theme] .hero .hook-frame img.is-cutout {
 }
 
 /* La manilla queda JUSTO ENCIMA de las manos abiertas de Santa
-   (sin taparlas): él la exhibe en la palma y ella se queda quieta
-   mostrando su volumen 3D. */
-.hook-swing { margin-top: calc(var(--hk) * 0.40); }
+   (sin taparlas), subida un poco más para que respire: él la exhibe
+   en la palma y ella se queda quieta mostrando su volumen 3D. */
+.hook-swing { margin-top: calc(var(--hk) * 0.27); }
 
 /* Resplandor centrado en la nueva posición de la manilla */
-.hook-scene::before { top: calc(var(--hk) * 0.90); }
+.hook-scene::before { top: calc(var(--hk) * 0.77); }
 
 /* La manilla y su caption quedan por encima de Santa */
 .hook-swing { position: relative; z-index: 1; }

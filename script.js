@@ -2472,7 +2472,7 @@ function initHeroHook() {
     const CUTOUT_SLUGS = new Set([
         'pulsera-roja-con-balines-y-medalla-de-angel-22'
     ]);
-    const cutoutUrl = slug => `${CUTOUT_DIR}/${slug}.webp`;
+    const cutoutUrl = slug => `${CUTOUT_DIR}/${slug}.webp?v=20261220`;
     const imageFor = card => (card.dataset.slug && CUTOUT_SLUGS.has(card.dataset.slug))
         ? cutoutUrl(card.dataset.slug)
         : card.querySelector('img').getAttribute('src');
