@@ -3786,13 +3786,13 @@ html[data-theme] .hero .hook-frame img.is-cutout {
     .santa-bg { width: min(124%, 320px); }
 }
 
-/* La manilla baja hasta quedar SOBRE las manos abiertas de Santa
-   (centro de sus manos ≈ 72% de la altura de su foto 928x1063):
-   Santa la exhibe en la palma y ella gira en 3D. */
-.hook-swing { margin-top: calc(var(--hk) * 0.56); }
+/* La manilla queda JUSTO ENCIMA de las manos abiertas de Santa
+   (sin taparlas): él la exhibe en la palma y ella se queda quieta
+   mostrando su volumen 3D. */
+.hook-swing { margin-top: calc(var(--hk) * 0.40); }
 
 /* Resplandor centrado en la nueva posición de la manilla */
-.hook-scene::before { top: calc(var(--hk) * 1.06); }
+.hook-scene::before { top: calc(var(--hk) * 0.90); }
 
 /* La manilla y su caption quedan por encima de Santa */
 .hook-swing { position: relative; z-index: 1; }
@@ -3960,22 +3960,11 @@ html[data-theme] .hero .hook-frame img { border-color: var(--color-fondo-tarjeta
 .hook-callout-btn.wa { color: #128C4A; border-color: rgba(18, 140, 74, 0.40); }
 .hook-callout-btn:hover { background: rgba(154, 107, 38, 0.12); }
 
-/* --- 2. Giro 3D continuo: la pieza gira sobre su eje vertical como en
-       un exhibidor. La flotación (braceletFloat) sigue animando las
-       propiedades rotate/translate, que componen con transform sin
-       pisarla. La pausa en el frente y en el dorso la dan los tramos
-       planos de los keyframes + el easing de entrada/salida. --- */
+/* --- 2. SIN giros: la pieza se queda quieta mostrando su volumen 3D
+       (la inclinación estática la da el transform del propio .hook-frame).
+       Solo flota suavemente con braceletFloat (sube/baja, no gira). --- */
 .hook-swing .hook-frame {
-    animation:
-        braceletFloat 7s ease-in-out infinite,
-        heroTurn3d 15s cubic-bezier(.46, .04, .54, .96) infinite;
-}
-@keyframes heroTurn3d {
-    0%   { transform: perspective(1100px) rotateX(6deg) rotateY(0deg); }
-    42%  { transform: perspective(1100px) rotateX(6deg) rotateY(180deg); }
-    50%  { transform: perspective(1100px) rotateX(6deg) rotateY(180deg); }
-    92%  { transform: perspective(1100px) rotateX(6deg) rotateY(360deg); }
-    100% { transform: perspective(1100px) rotateX(6deg) rotateY(360deg); }
+    animation: braceletFloat 7s ease-in-out infinite;
 }
 /* El hover escala la tarjeta entera (el marco está animado y el
    animation gana sobre cualquier transform normal) */
