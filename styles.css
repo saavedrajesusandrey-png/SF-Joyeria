@@ -3746,6 +3746,69 @@ html[data-theme] .hero .hook-frame img.is-cutout {
     .hook-scene { translate: none; }
 }
 
+/* =====================================================================
+   HERO v4 — Solo la manilla roja girando + Santa de fondo (19-dic-2026)
+   ---------------------------------------------------------------------
+   1) Se quitan los puntos: la manilla roja es la única pieza del hero.
+   2) Santa vuelve como capa de fondo detrás de la manilla (no tapa
+      textos ni el caption) con el balanceo suave de siempre.
+   ===================================================================== */
+
+/* Santa detrás de la manilla: capa absoluta dentro de la escena.
+   La escena es flex con el caption en flujo; por eso el caption y la
+   tarjeta llevan z-index explícito para no quedar tapados. */
+.santa-bg {
+    position: absolute;
+    left: 50%;
+    top: -7%;
+    translate: -50% 0;
+    width: min(132%, 540px);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.97;
+    animation: santaBob 4.8s ease-in-out infinite;
+}
+.santa-bg-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+@media (min-width: 769px) {
+    /* Sombra solo en escritorio: en celular los filtros GPU sobre la
+       escena provocaban fallos de repintado (ver fix de Santa) */
+    .santa-bg-img { filter: drop-shadow(0 18px 24px rgba(90, 62, 20, 0.30)); }
+}
+@media (max-width: 768px) {
+    .santa-bg { top: -5%; width: min(126%, 380px); }
+}
+@media (max-width: 480px) {
+    .santa-bg { width: min(124%, 320px); }
+}
+
+/* La manilla baja hasta quedar JUSTO SOBRE el marco dorado que sostiene
+   Santa (centro del marco ≈ 64% de la altura de su foto): así se lee
+   "Santa mostrando la manilla que gira" en vez de un flotante aparte. */
+.hook-swing { margin-top: calc(var(--hk) * 0.31); }
+
+/* Resplandor centrado en la nueva posición de la manilla */
+.hook-scene::before { top: calc(var(--hk) * 0.725); }
+
+/* La manilla y su caption quedan por encima de Santa */
+.hook-swing { position: relative; z-index: 1; }
+.hook-caption { position: relative; z-index: 2; }
+
+/* Callout a la izquierda, a la altura del caption (bajo la manilla) */
+@media (min-width: 1120px) {
+    .hook-hotspot { top: calc(var(--hk) * 1.225 + 20px); }
+}
+
+/* Sin puntos: solo hay una pieza en el hero */
+.hook-dots { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .santa-bg { animation: none; }
+}
+
 /* --- Callout en móvil/tablet: ancho holgado (gana al bloque antiguo
        de 178px que quedó más arriba en el archivo) --- */
 @media (max-width: 860px) {

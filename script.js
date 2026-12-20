@@ -2443,7 +2443,6 @@ function initHeroHook() {
     const img = document.getElementById('hookImg');
     const nameEl = document.getElementById('hookName');
     const catEl = document.getElementById('hookCat');
-    const dotsEl = document.getElementById('hookDots');
     const cardBtn = document.getElementById('hookCard');
     const priceEl = document.getElementById('hookPrice');
     const coName = document.getElementById('hookCalloutName');
@@ -2455,10 +2454,10 @@ function initHeroHook() {
     const FEATURED_SLUG = 'pulsera-roja-con-balines-y-medalla-de-angel-22';
     const pool = Array.from(productCards).filter(c => c.dataset.category !== 'cadenas' && c.querySelector('img'));
     if (!pool.length) return;
-    const featured = pool.find(c => c.dataset.slug === FEATURED_SLUG);
-    const rest = pool.filter(c => c !== featured);
-    const shuffled = rest.map(c => ({ c, r: Math.random() })).sort((a, b) => a.r - b.r).slice(0, 5).map(x => x.c);
-    const picks = featured ? [featured, ...shuffled] : shuffled.slice(0, 6);
+    // Solo la manilla roja protagonista: es la única pieza del hero
+    // (sin rotación entre piezas del catálogo ni puntos — 19-dic-2026).
+    const featured = pool.find(c => c.dataset.slug === FEATURED_SLUG) || pool[0];
+    const picks = [featured];
 
     let idx = 0;
 
@@ -2478,16 +2477,6 @@ function initHeroHook() {
         ? cutoutUrl(card.dataset.slug)
         : card.querySelector('img').getAttribute('src');
 
-    dotsEl.innerHTML = '';
-    picks.forEach((_, i) => {
-        const d = document.createElement('button');
-        d.type = 'button';
-        d.className = 'hook-dot';
-        d.setAttribute('aria-label', `Pieza ${i + 1}`);
-        d.addEventListener('click', () => show(i, true));
-        dotsEl.appendChild(d);
-    });
-
     function paint() {
         const card = picks[idx];
         const src = imageFor(card);
@@ -2505,7 +2494,6 @@ function initHeroHook() {
         if (coWa) {
             coWa.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Hola! Vi "${title}" en la página de SF Joyería y quiero información.`)}`;
         }
-        Array.from(dotsEl.children).forEach((d, i) => d.classList.toggle('active', i === idx));
         const next = new Image();
         next.src = imageFor(picks[(idx + 1) % picks.length]);
     }
@@ -2525,8 +2513,8 @@ function initHeroHook() {
         }, 420);
     }
 
-    // Sin rotación automática: la pieza protagonista permanece en el hero y
-    // los puntos permiten ver otras piezas del catálogo a mano.
+    // Sin rotación automática y sin puntos: la manilla roja protagonista
+    // permanece fija en el hero girando en 3D. El click abre su ficha.
     cardBtn.addEventListener('click', () => picks[idx].click());
     if (coView) coView.addEventListener('click', () => picks[idx].click());
 

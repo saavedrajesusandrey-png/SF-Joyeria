@@ -117,7 +117,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=20261218-4">
+    <link rel="stylesheet" href="styles.css?v=20261219">
 
     <!-- Datos Estructurados SEO (Schema.org) -->
     <script type="application/ld+json">
@@ -1429,12 +1429,16 @@
                 </div>
             </div>
 
-            <!-- Manilla protagonista: flota sobre el fondo claro de la
-                 página y gira en 3D de forma continua (como en un
-                 exhibidor). Rota entre piezas del catálogo con los puntos
-                 (sin rotación automática). Si existe assets/cutouts/<slug>.webp
+            <!-- Escena del hero: Santa (foto) de fondo detrás de la manilla
+                 roja protagonista, que es la única pieza visible y gira en
+                 3D de forma continua (como en un exhibidor). Sin puntos ni
+                 rotación entre piezas. Si existe assets/cutouts/<slug>.webp
                  (recorte con fondo transparente) se usa automáticamente. -->
             <div class="hook-scene" id="hookScene">
+                <picture class="santa-bg" aria-hidden="true">
+                    <source srcset="santa-manillas.webp" type="image/webp">
+                    <img class="santa-bg-img" src="santa-manillas.png" alt="" width="768" height="880" decoding="async" fetchpriority="low">
+                </picture>
                 <div class="hook-swing" id="hookSwing">
                     <button type="button" class="hook-card" id="hookCard" aria-label="Ver esta pieza">
                         <span class="hook-frame">
@@ -1447,7 +1451,6 @@
                     <span class="hook-cat" id="hookCat">Religiosas</span>
                     <strong class="hook-name" id="hookName">Pulsera Roja con Balines y Medalla de Ángel</strong>
                     <span class="hook-price" id="hookPrice">$62.000</span>
-                    <div class="hook-dots" id="hookDots" role="group" aria-label="Piezas destacadas"></div>
                 </div>
 
                 <!-- Hotspot interactivo: tarjeta flotante con nombre y precio de la pieza del hero -->
@@ -2522,6 +2525,6 @@
     <div id="socialProofToast" class="social-proof-toast" aria-live="polite"></div>
     <div id="globalToast" class="global-toast" role="status" aria-live="polite"></div>
 
-    <script src="script.js?v=20261218-4"></script>
+    <script src="script.js?v=20261219"></script>
 </body>
 </html>
