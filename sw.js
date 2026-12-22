@@ -7,7 +7,7 @@ const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const SHELL = [
   './',
   'index.html',
-  'styles.css?v=20261220-6',
+  'styles.css?v=20261220-7',
   'script.js?v=20261220-2',
   'manifest.webmanifest',
   'icon-192.png',
