@@ -4024,26 +4024,36 @@ html[data-theme] .hero .hook-frame img { border-color: var(--color-fondo-tarjeta
             rgba(255, 203, 110, 0.46) 66%,
             rgba(255, 194, 98, 0.22) 92%,
             rgba(255, 194, 98, 0) 100%);
+    filter: blur(6px); /* bordes suaves = volumen real, no un cono plano */
     animation: beamBreathe 4.6s ease-in-out infinite;
 }
-/* Destello/fuente del haz en lo alto (el "flash" que viene de arriba):
-   cálido y acotado para no lavar el gorro de Santa */
+/* Destello REALISTA: capa que cubre todo el haz con (a) núcleo estelar
+   brillante en la fuente y (b) rayos radiales que bajan en abanico
+   desde el origen, enmascarados al área del haz y suavizados con blur */
 .magic-beam::before {
     content: '';
     position: absolute;
-    left: 50%;
-    top: 0;
-    translate: -50% -50%;
-    width: calc(var(--hk) * 0.4);
-    height: calc(var(--hk) * 0.4);
-    border-radius: 50%;
-    background: radial-gradient(circle,
-        rgba(255, 250, 232, 0.95) 0%,
-        rgba(255, 234, 178, 0.82) 24%,
-        rgba(255, 214, 138, 0.48) 48%,
-        rgba(255, 200, 110, 0.18) 68%,
-        transparent 80%);
-    filter: blur(3px);
+    inset: 0;
+    background:
+        radial-gradient(ellipse 16% 28% at 50% 3%,
+            rgba(255, 255, 252, 0.98) 0%,
+            rgba(255, 245, 216, 0.92) 20%,
+            rgba(255, 229, 170, 0.58) 44%,
+            rgba(255, 214, 140, 0.22) 66%,
+            transparent 82%),
+        conic-gradient(from 0deg at 50% 3%,
+            transparent 0deg 156deg,
+            rgba(255, 251, 236, 0.55) 157deg, rgba(255, 251, 236, 0) 161deg,
+            rgba(255, 251, 236, 0.45) 165deg, rgba(255, 251, 236, 0) 169deg,
+            rgba(255, 251, 236, 0.62) 173deg, rgba(255, 251, 236, 0) 177deg,
+            rgba(255, 251, 236, 0.45) 181deg, rgba(255, 251, 236, 0) 185deg,
+            rgba(255, 251, 236, 0.58) 189deg, rgba(255, 251, 236, 0) 193deg,
+            rgba(255, 251, 236, 0.42) 197deg, rgba(255, 251, 236, 0) 201deg,
+            transparent 205deg 360deg);
+    -webkit-mask-image: radial-gradient(ellipse 55% 95% at 50% 3%, #000 0%, rgba(0, 0, 0, 0.72) 58%, transparent 90%);
+    mask-image: radial-gradient(ellipse 55% 95% at 50% 3%, #000 0%, rgba(0, 0, 0, 0.72) 58%, transparent 90%);
+    filter: blur(2.5px);
+    transform-origin: 50% 3%;
     animation: flarePulse 4.6s ease-in-out infinite;
 }
 @keyframes beamBreathe {
@@ -4051,8 +4061,8 @@ html[data-theme] .hero .hook-frame img { border-color: var(--color-fondo-tarjeta
     50% { opacity: 1; }
 }
 @keyframes flarePulse {
-    0%, 100% { opacity: 0.55; transform: scale(0.86); }
-    50% { opacity: 1; transform: scale(1.06); }
+    0%, 100% { opacity: 0.6; transform: scale(0.93); }
+    50% { opacity: 1; transform: scale(1.05); }
 }
 
 /* --- Destellos de 4 puntas titilando alrededor de la manilla --- */
@@ -4098,10 +4108,31 @@ html[data-theme] .hero .hook-frame img { border-color: var(--color-fondo-tarjeta
     85% { opacity: 0.9; transform: scale(1.04) rotate(6deg); }
 }
 
+/* Polvo mágico: motas que caen lento DENTRO del haz de luz */
+.magic-sparks i.dust {
+    width: calc(var(--hk) * 0.026);
+    height: calc(var(--hk) * 0.026);
+    background: radial-gradient(circle,
+        rgba(255, 255, 250, 0.95) 0%,
+        rgba(255, 230, 170, 0.7) 55%,
+        rgba(255, 210, 130, 0) 100%);
+    clip-path: none;
+    animation: dustFall 7.5s linear infinite;
+}
+.magic-sparks i.dust:nth-child(7) { top: 8%; left: 45%; animation-delay: 0s; }
+.magic-sparks i.dust:nth-child(8) { top: 3%; left: 57%; animation-delay: 3.7s; animation-duration: 9.5s; }
+@keyframes dustFall {
+    0% { opacity: 0; transform: translateY(-8px) scale(0.6); }
+    15% { opacity: 0.95; }
+    80% { opacity: 0.6; }
+    100% { opacity: 0; transform: translateY(52px) scale(1.05); }
+}
+
 /* --- Móvil: sin filtros GPU sobre la escena (evita fallos de repintado
        ya conocidos en Android/iOS); los destellos siguen visibles --- */
 @media (max-width: 768px) {
     .magic-beam::before { filter: none; }
+    .magic-beam::after { filter: blur(4px); }
     .magic-sparks i { filter: none; }
 }
 
@@ -4109,8 +4140,10 @@ html[data-theme] .hero .hook-frame img { border-color: var(--color-fondo-tarjeta
 @media (prefers-reduced-motion: reduce) {
     .magic-beam::after,
     .magic-beam::before,
-    .magic-sparks i { animation: none; }
+    .magic-sparks i,
+    .magic-sparks i.dust { animation: none; }
     .magic-beam::after { opacity: 0.8; }
     .magic-beam::before { opacity: 0.8; transform: none; }
     .magic-sparks i { opacity: 0.9; transform: none; }
+    .magic-sparks i.dust { opacity: 0.7; }
 }

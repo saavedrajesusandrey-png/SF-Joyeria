@@ -988,6 +988,7 @@ const filterBtns = document.querySelectorAll('.filter-btn[data-filter]');
 const productCards = document.querySelectorAll('.card-producto');
 const searchInput = document.getElementById('catalogSearch');
 const stockFilterSelect = document.getElementById('stockFilterSelect');
+const priceFilterSelect = document.getElementById('priceFilterSelect');
 const clearSearchBtn = document.getElementById('clearSearchBtn');
 const resultsCount = document.getElementById('resultsCount');
 const emptyCatalog = document.getElementById('emptyCatalog');
@@ -1010,6 +1011,7 @@ function updateClearButton() {
 function filterAndSearchCatalog() {
     const query = normalizeText(searchInput ? searchInput.value : '');
     const stockFilter = stockFilterSelect ? stockFilterSelect.value : 'all';
+    const priceRange = priceFilterSelect ? priceFilterSelect.value : 'all';
     let visibleCount = 0;
 
     updateClearButton();
@@ -1026,8 +1028,17 @@ function filterAndSearchCatalog() {
             stockFilter === 'all' ||
             (stockFilter === 'in-stock' && stock > 0) ||
             (stockFilter === 'low-stock' && stock > 0 && stock <= 3);
+        // Precio: rango "min-max" (max vacío = sin tope)
+        const matchesPrice = (() => {
+            if (priceRange === 'all') return true;
+            const parts = priceRange.split('-');
+            const min = Number(parts[0]) || 0;
+            const max = parts[1] ? Number(parts[1]) : Infinity;
+            const price = Number(card.dataset.price) || 0;
+            return price >= min && price <= max;
+        })();
 
-        if (matchesCategory && matchesQuery && matchesStock) {
+        if (matchesCategory && matchesQuery && matchesStock && matchesPrice) {
             const wasHidden = card.style.display === 'none';
             card.style.display = 'flex';
             // Cascada Material: al (re)mostrar, la tarjeta entra escalonada por fila
@@ -1070,6 +1081,7 @@ filterBtns.forEach(btn => {
 
 if (searchInput) searchInput.addEventListener('input', filterAndSearchCatalog);
 if (stockFilterSelect) stockFilterSelect.addEventListener('change', filterAndSearchCatalog);
+if (priceFilterSelect) priceFilterSelect.addEventListener('change', filterAndSearchCatalog);
 
 if (clearSearchBtn && searchInput) {
     clearSearchBtn.addEventListener('click', () => {
@@ -1083,6 +1095,7 @@ function resetCatalogFilters() {
     activeCategory = 'all';
     if (searchInput) searchInput.value = '';
     if (stockFilterSelect) stockFilterSelect.value = 'all';
+    if (priceFilterSelect) priceFilterSelect.value = 'all';
     filterBtns.forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-filter') === 'all'));
     filterAndSearchCatalog();
 }
@@ -2472,7 +2485,7 @@ function initHeroHook() {
     const CUTOUT_SLUGS = new Set([
         'pulsera-roja-con-balines-y-medalla-de-angel-22'
     ]);
-    const cutoutUrl = slug => `${CUTOUT_DIR}/${slug}.webp?v=20261220`;
+    const cutoutUrl = slug => `${CUTOUT_DIR}/${slug}.webp?v=20261221`;
     const imageFor = card => (card.dataset.slug && CUTOUT_SLUGS.has(card.dataset.slug))
         ? cutoutUrl(card.dataset.slug)
         : card.querySelector('img').getAttribute('src');

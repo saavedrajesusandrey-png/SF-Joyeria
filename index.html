@@ -117,7 +117,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cinzel:wght@600;700&family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="styles.css?v=20261220-7">
+    <link rel="stylesheet" href="styles.css?v=20261221-1">
 
     <!-- Datos Estructurados SEO (Schema.org) -->
     <script type="application/ld+json">
@@ -1441,11 +1441,11 @@
                 </picture>
                 <!-- Magia: haz de luz que cae desde arriba + destellos -->
                 <span class="magic-beam" aria-hidden="true"></span>
-                <span class="magic-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                <span class="magic-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="dust"></i><i class="dust"></i></span>
                 <div class="hook-swing" id="hookSwing">
                     <button type="button" class="hook-card" id="hookCard" aria-label="Ver esta pieza">
                         <span class="hook-frame">
-                            <img id="hookImg" class="is-cutout" src="assets/cutouts/manilla-3d.webp?v=20261220" alt="Pulsera Roja con Balines y Medalla de Ángel">
+                            <img id="hookImg" class="is-cutout" src="assets/cutouts/manilla-3d.webp?v=20261221" alt="Pulsera Roja con Balines y Medalla de Ángel">
                             <span class="hook-shine" aria-hidden="true"></span>
                         </span>
                     </button>
@@ -1541,6 +1541,15 @@
                     <option value="all">Todo</option>
                     <option value="in-stock">Disponible</option>
                     <option value="low-stock">Quedan pocas</option>
+                </select>
+
+                <!-- Filtro por precio (se combina con categoría, búsqueda y stock) -->
+                <select id="priceFilterSelect" class="stock-select" aria-label="Filtrar por precio">
+                    <option value="all">Precio: todos</option>
+                    <option value="0-50000">Hasta $50.000</option>
+                    <option value="50000-100000">$50.000 a $100.000</option>
+                    <option value="100000-200000">$100.000 a $200.000</option>
+                    <option value="200000-">Más de $200.000</option>
                 </select>
 
                 <div class="toolbar-actions">
@@ -2528,6 +2537,6 @@
     <div id="socialProofToast" class="social-proof-toast" aria-live="polite"></div>
     <div id="globalToast" class="global-toast" role="status" aria-live="polite"></div>
 
-    <script src="script.js?v=20261220-2"></script>
+    <script src="script.js?v=20261221-1"></script>
 </body>
 </html>
