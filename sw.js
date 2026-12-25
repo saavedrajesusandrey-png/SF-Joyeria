@@ -1,5 +1,5 @@
 /* SF Joyería – Service Worker: app instalable + funciona sin conexión */
-const CACHE_VERSION = 'sf-joyeria-v11';
+const CACHE_VERSION = 'sf-joyeria-v12';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -7,8 +7,8 @@ const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const SHELL = [
   './',
   'index.html',
-  'styles.css?v=20261221-2',
-  'script.js?v=20261221-1',
+  'styles.css?v=20261225',
+  'script.js?v=20261225',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',

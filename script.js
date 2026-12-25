@@ -3085,3 +3085,409 @@ window.addEventListener('scroll', revealOnScroll, { passive: true });
         }
     });
 })();
+
+/* =========================================================
+   AÑO NUEVO – anuncio gigante automático con fuegos artificiales
+   Se activa solo cuando el reloj alcanza el 1 de enero a las 00:00
+   (hora local del visitante, computadora o móvil).
+   Vista previa en cualquier momento: index.html?nye=1
+   ========================================================= */
+(function () {
+    'use strict';
+
+    const overlay = document.getElementById('nyeOverlay');
+    if (!overlay) return;
+    const canvas = document.getElementById('nyeCanvas');
+    const closeBtn = document.getElementById('nyeClose');
+    const yearEl = document.getElementById('nyeYear');
+    const ctx = (canvas && canvas.getContext) ? canvas.getContext('2d') : null;
+
+    const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const SMALL = !!(window.matchMedia && window.matchMedia('(max-width: 768px)').matches);
+    const TAU = Math.PI * 2;
+
+    /* ---------- Fecha objetivo: 1 de enero, 00:00 (hora local) ---------- */
+    function objetivo() {
+        const ahora = new Date();
+        const anio = ahora.getFullYear();
+        // Si la página se abrió ya entrado el 1 de enero (primeras horas),
+        // la celebración acaba de pasar: se muestra de inmediato.
+        if (ahora.getMonth() === 0 && ahora.getDate() === 1 && ahora.getHours() < 1) {
+            return new Date(anio, 0, 1, 0, 0, 0, 0);
+        }
+        return new Date(anio + 1, 0, 1, 0, 0, 0, 0);
+    }
+    if (yearEl) yearEl.textContent = String(objetivo().getFullYear());
+
+    /* ---------- Fuegos artificiales ---------- */
+    const PALETAS = [
+        ['#FFD98A', '#FFC24D', '#FFF7E2'],   // oro clásico
+        ['#FFF3C4', '#FFE3A0', '#FFFFFF'],   // champagne
+        ['#FF8A8A', '#FF4D6D', '#FFD9E0'],   // rojo
+        ['#8FE3FF', '#4DB8FF', '#EEFAFF'],   // azul
+        ['#9CFF9C', '#4FE08A', '#EAFFEF'],   // verde
+        ['#E3AEFF', '#C77DFF', '#F7EBFF']    // violeta
+    ];
+
+    let W = 0, H = 0, DPR = 1;
+    let cohets = [], chispas = [], destellos = [];
+    let corriendo = false, raf = 0, ultimo = 0, proximoLanz = 0;
+    const G = 0.30;                       // gravedad (px por cuadro de 60 fps)
+    const MAX_CHISPAS = SMALL ? 460 : 900;
+
+    function rgba(hex, a) {
+        const n = parseInt(hex.slice(1), 16);
+        const al = a < 0 ? 0 : (a > 1 ? 1 : a);
+        return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + al.toFixed(3) + ')';
+    }
+
+    function medir() {
+        if (!canvas || !ctx) return;
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = canvas.clientWidth || window.innerWidth;
+        H = canvas.clientHeight || window.innerHeight;
+        canvas.width = Math.max(1, Math.round(W * DPR));
+        canvas.height = Math.max(1, Math.round(H * DPR));
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.clearRect(0, 0, W, H);
+    }
+
+    function lanzar() {
+        if (chispas.length > MAX_CHISPAS) return;
+        const x0 = W * (0.07 + Math.random() * 0.86);
+        const altoObjetivo = H * (0.12 + Math.random() * 0.33);
+        const distancia = Math.max(60, (H + 14) - altoObjetivo);
+        const v0 = Math.sqrt(2 * G * distancia) * (0.97 + Math.random() * 0.07);
+        cohets.push({
+            x: x0, y: H + 14, px: x0, py: H + 14,
+            vx: (Math.random() - 0.5) * 0.7,
+            vy: -v0,
+            destino: altoObjetivo
+        });
+    }
+
+    function micro(p) {
+        if (chispas.length > MAX_CHISPAS + 140) return;
+        for (let i = 0; i < 4; i++) {
+            const ang = Math.random() * TAU;
+            const v = 1.4 + Math.random() * 2.6;
+            const lv = 30 + Math.random() * 22;
+            chispas.push({
+                x: p.x, y: p.y, px: p.x, py: p.y,
+                vx: Math.cos(ang) * v, vy: Math.sin(ang) * v,
+                g: 0.05, d: 0.965,
+                vida: lv, max: lv,
+                color: i === 0 ? '#FFFFFF' : p.color,
+                size: 1.1 + Math.random() * 1.1,
+                parpadeo: true, sem: Math.random() * TAU,
+                estalla: 0
+            });
+        }
+    }
+
+    function estallar(c) {
+        const paleta = PALETAS[(Math.random() * PALETAS.length) | 0];
+        const r = Math.random();
+        let total = 68, vel = 5.0, vida = 78, grav = 0.055, arr = 0.976, tipo = 'peonía';
+        if (r < 0.32) { tipo = 'willow'; total = 78; vel = 3.9; vida = 132; grav = 0.072; arr = 0.982; }
+        else if (r < 0.58) { tipo = 'crossette'; total = 54; vel = 6.2; vida = 92; grav = 0.058; arr = 0.974; }
+        else if (r < 0.74) { tipo = 'anillo'; total = 84; vel = 5.6; vida = 88; grav = 0.050; arr = 0.978; }
+        if (SMALL) { total = Math.round(total * 0.62); vel *= 0.94; }
+        if (REDUCE) total = Math.round(total * 0.5);
+
+        destellos.push({
+            x: c.x, y: c.y, vida: 16, max: 16,
+            radio: Math.min(W, H) * (0.10 + Math.random() * 0.07),
+            color: paleta[1], onda: false
+        });
+        destellos.push({
+            x: c.x, y: c.y, vida: 26, max: 26,
+            radio: Math.min(W, H) * 0.02,
+            color: '#FFFFFF', onda: true
+        });
+
+        for (let i = 0; i < total; i++) {
+            const ang = (i / total) * TAU + (Math.random() - 0.5) * 0.16;
+            let v = vel * (0.55 + Math.random() * 0.70);
+            if (tipo === 'anillo') v = vel * (0.92 + Math.random() * 0.10);
+            if (tipo === 'willow') v = vel * (0.50 + Math.random() * 0.55);
+            const color = Math.random() < 0.22 ? '#FFFFFF' : paleta[(Math.random() * paleta.length) | 0];
+            const lv = vida * (0.72 + Math.random() * 0.50);
+            chispas.push({
+                x: c.x, y: c.y, px: c.x, py: c.y,
+                vx: Math.cos(ang) * v,
+                vy: Math.sin(ang) * v,
+                g: grav * (0.85 + Math.random() * 0.35),
+                d: arr,
+                vida: lv, max: lv,
+                color: color,
+                size: 1.5 + Math.random() * 1.7,
+                parpadeo: Math.random() < 0.75,
+                sem: Math.random() * TAU,
+                estalla: (tipo === 'crossette' && Math.random() < 0.5) ? lv * 0.55 : 0
+            });
+        }
+    }
+
+    function pintar(t) {
+        if (!ctx) return;
+        const dt = Math.min(64, (t - ultimo) || 16.7);
+        ultimo = t;
+        const k = dt / 16.6667;
+
+        // Desvanece los rastros sin tapar el cielo del CSS (mantiene transparencia)
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0,0,0,' + (SMALL ? 0.20 : 0.17) + ')';
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Lanzamientos espaciados (ráfagas dobles ocasionales)
+        proximoLanz -= dt;
+        if (proximoLanz <= 0) {
+            lanzar();
+            if (Math.random() < 0.34) lanzar();
+            proximoLanz = SMALL ? 640 + Math.random() * 760 : 430 + Math.random() * 540;
+        }
+
+        // Cohetes
+        for (let i = cohets.length - 1; i >= 0; i--) {
+            const c = cohets[i];
+            c.px = c.x; c.py = c.y;
+            c.vy += G * k;
+            c.x += c.vx * k;
+            c.y += c.vy * k;
+
+            if (chispas.length < MAX_CHISPAS) {
+                const n = SMALL ? 1 : 2;
+                for (let s = 0; s < n; s++) {
+                    const lv = 16 + Math.random() * 22;
+                    chispas.push({
+                        x: c.x + (Math.random() - 0.5) * 2.6,
+                        y: c.y + (Math.random() - 0.5) * 2.6,
+                        px: c.x, py: c.y,
+                        vx: c.vx * 0.2 + (Math.random() - 0.5) * 0.5,
+                        vy: c.vy * 0.16 + Math.random() * 0.5 + 0.3,
+                        g: 0.05, d: 0.96,
+                        vida: lv, max: lv,
+                        color: Math.random() < 0.4 ? '#FFF3D6' : '#FFCE7A',
+                        size: 1.1 + Math.random() * 1.2,
+                        parpadeo: true, sem: Math.random() * TAU,
+                        estalla: 0
+                    });
+                }
+            }
+
+            ctx.strokeStyle = 'rgba(255,244,220,0.95)';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(c.px, c.py);
+            ctx.lineTo(c.x, c.y);
+            ctx.stroke();
+
+            if (c.vy >= -0.45 || c.y <= c.destino) {
+                estallar(c);
+                cohets.splice(i, 1);
+            }
+        }
+
+        // Destellos: fogonazo + onda expansiva
+        for (let i = destellos.length - 1; i >= 0; i--) {
+            const f = destellos[i];
+            f.vida -= k;
+            if (f.vida <= 0) { destellos.splice(i, 1); continue; }
+            const a = f.vida / f.max;
+            if (f.onda) {
+                const rr = f.radio + (1 - a) * Math.min(W, H) * 0.26;
+                ctx.strokeStyle = 'rgba(255,255,255,' + (a * 0.45).toFixed(3) + ')';
+                ctx.lineWidth = 1.6 * a + 0.3;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, rr, 0, TAU);
+                ctx.stroke();
+            } else {
+                const rr = Math.max(1, f.radio * (1.15 - a * 0.55));
+                const grd = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rr);
+                grd.addColorStop(0, 'rgba(255,255,255,' + (a * 0.85).toFixed(3) + ')');
+                grd.addColorStop(0.35, rgba(f.color, a * 0.5));
+                grd.addColorStop(1, rgba(f.color, 0));
+                ctx.fillStyle = grd;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, rr, 0, TAU);
+                ctx.fill();
+            }
+        }
+
+        // Chispas
+        for (let i = chispas.length - 1; i >= 0; i--) {
+            const p = chispas[i];
+            p.px = p.x; p.py = p.y;
+            p.vy += p.g * k;
+            const dr = Math.pow(p.d, k);
+            p.vx *= dr;
+            p.vy *= dr;
+            p.x += p.vx * k;
+            p.y += p.vy * k;
+            p.vida -= k;
+            if (p.vida <= 0 || p.y > H + 70) { chispas.splice(i, 1); continue; }
+            if (p.estalla && p.vida <= p.estalla) { p.estalla = 0; micro(p); }
+
+            const a = p.vida / p.max;
+            const brillo = p.parpadeo ? (0.62 + 0.38 * Math.sin(p.sem + t * 0.022)) : 1;
+            const al = Math.pow(a, 0.75) * brillo;
+            if (al <= 0.03) continue;
+
+            ctx.strokeStyle = rgba(p.color, al);
+            ctx.lineWidth = p.size * (0.35 + 0.65 * a);
+            ctx.beginPath();
+            ctx.moveTo(p.px, p.py);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+
+            if (al > 0.5) {
+                const w = Math.min(1, (al - 0.5) * 1.7);
+                ctx.fillStyle = 'rgba(255,255,255,' + w.toFixed(3) + ')';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * 0.75, 0, TAU);
+                ctx.fill();
+            }
+        }
+    }
+
+    function bucle(t) {
+        if (!corriendo) return;
+        raf = requestAnimationFrame(bucle);
+        pintar(t);
+    }
+
+    function reanudar() {
+        if (!visible || corriendo || !ctx) return;
+        corriendo = true;
+        ultimo = performance.now();
+        raf = requestAnimationFrame(bucle);
+    }
+
+    function pausar() {
+        corriendo = false;
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+    }
+
+    function limpiar() {
+        if (!ctx || !canvas) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+
+    function iniciarFuegos() {
+        if (!ctx) return;
+        cohets = []; chispas = []; destellos = [];
+        medir();
+        pausar();
+        corriendo = true;
+        ultimo = performance.now();
+        proximoLanz = 80;
+        lanzar();
+        if (!SMALL) lanzar();
+        raf = requestAnimationFrame(bucle);
+    }
+
+    /* ---------- Mostrar / ocultar ---------- */
+    let visible = false;
+    let reloj = 0;
+
+    function mostrar() {
+        if (visible) return;
+        visible = true;
+        overlay.hidden = false;
+        overlay.setAttribute('aria-hidden', 'false');
+        document.documentElement.classList.add('nye-open');
+        if (document.body) document.body.classList.add('nye-open');
+        requestAnimationFrame(function () {
+            requestAnimationFrame(function () { overlay.classList.add('is-on'); });
+        });
+        iniciarFuegos();
+        if (closeBtn) {
+            try { closeBtn.focus({ preventScroll: true }); } catch (e) { try { closeBtn.focus(); } catch (e2) {} }
+        }
+    }
+
+    function cerrar() {
+        if (!visible) return;
+        visible = false;
+        overlay.classList.remove('is-on');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.documentElement.classList.remove('nye-open');
+        if (document.body) document.body.classList.remove('nye-open');
+        pausar();
+        limpiar();
+        setTimeout(function () { if (!visible) overlay.hidden = true; }, 750);
+    }
+
+    /* ---------- Disparo automático ---------- */
+    function vigilar() {
+        if (visible) return;
+        const dif = objetivo().getTime() - Date.now();
+        if (dif <= 0) {
+            if (reloj) { clearInterval(reloj); reloj = 0; }
+            mostrar();
+            return;
+        }
+        if (dif < 4000) {
+            // Cerca de la medianoche: alarma exacta en lugar de sondeo
+            if (reloj) { clearInterval(reloj); reloj = 0; }
+            setTimeout(function () { if (!visible) mostrar(); }, dif);
+        }
+    }
+
+    /* ---------- Eventos ---------- */
+    if (closeBtn) closeBtn.addEventListener('click', cerrar);
+
+    document.addEventListener('keydown', function (e) {
+        if (!visible) return;
+        if (e.key === 'Escape' || e.key === 'Esc') { e.preventDefault(); cerrar(); return; }
+        if (e.key === 'Tab' && closeBtn) { e.preventDefault(); closeBtn.focus(); }
+    });
+
+    document.addEventListener('visibilitychange', function () {
+        if (!visible) return;
+        if (document.hidden) pausar(); else reanudar();
+    });
+
+    function alRedimensionar() {
+        if (!visible) return;
+        medir();
+    }
+    window.addEventListener('resize', alRedimensionar, { passive: true });
+    window.addEventListener('orientationchange', alRedimensionar, { passive: true });
+
+    // Depuración / vista previa: window.__NYE.estado()
+    window.__NYE = {
+        mostrar: mostrar,
+        cerrar: cerrar,
+        objetivo: objetivo,
+        estado: function () {
+            return {
+                visible: visible,
+                proximo: objetivo().toISOString(),
+                anio: objetivo().getFullYear(),
+                cohets: cohets.length,
+                chispas: chispas.length,
+                destellos: destellos.length,
+                corriendo: corriendo,
+                lienzo: canvas ? (canvas.width + 'x' + canvas.height) : 'sin-canvas'
+            };
+        }
+    };
+
+    // Arranque
+    const q = new URLSearchParams(location.search);
+    const fuerza = q.get('nye') === '1' || q.get('nye') === 'on' || q.get('nye') === 'preview' || location.hash === '#nye';
+    if (fuerza) {
+        mostrar();
+    } else {
+        reloj = setInterval(vigilar, 700);
+        vigilar();                      // por si la campana ya sonó (1 de enero temprano)
+    }
+})();
